@@ -19,12 +19,12 @@ This is a recovery of the previous legendary project(FakerAndroid).
 - Java(18)
 - For Il2cpp Game Apk to generate il2cpp C++ scaffolding .Net environment needed ([Mac&Linux users handle it by yourself](https://dotnet.microsoft.com/download/dotnet/5.0)) 
 ### Usage 
-- Download [DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases)(2022/03/30/23:48:00)
+- Download [DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases)
 - cmd ```cd <DopaDroid.jar base dir>``` 
 - cmd ```java -jar DopaDroid.jar dd <apkpath>``` (project will be generated in the same dir of the orininal apk) or ```java -jar DopaDroid.jar dd <apkpath> -o <outdir>```
 - Demo```java -jar DopaDroid.jar dd D:\apk\test.apk``` or ```java -jar DopaDroid.jar dd D:\apk\test.apk -o D:\test```
 ### Or Usage 
-- Download [DopaDroid-AS.zip](https://github.com/dopaxio/DopaDroid/releases)(2022/03/30/23:48:00)
+- Download [DopaDroid-AS.zip](https://github.com/dopaxio/DopaDroid/releases)
 - AS->File-Settings->Plugin->SettingIcon->InstallPlugin Plugin From Disk->Restart As
 - AS->File->DopaDroid->Choose your apk file
 
