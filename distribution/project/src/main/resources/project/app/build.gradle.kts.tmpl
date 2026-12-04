@@ -1,0 +1,78 @@
+//import dev.dopadroid.build.gradle.dsl.sensitiveOptions
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace = "{pkg}"
+    compileSdk {
+        version = release(37)
+    }
+    defaultConfig {
+        applicationId = "{pkg}"
+        minSdk = 24
+        targetSdk = {targetSdkVersion}
+        versionCode = {versionCode}
+        versionName = "{versionName}"
+        ndk {
+            // you can keep one ABI only for dev to improve building speed
+            abiFilters += listOf({abi})
+        }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+        debug {
+
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    packaging {
+            jniLibs {
+                useLegacyPackaging = {useLegacyPackaging}
+            }
+    }
+    buildFeatures {
+        prefab = true
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    androidResources {
+        noCompress += listOf(".unity3d", ".ress", ".resource", ".obb")
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+    lint {
+        abortOnError = false
+        disable += setOf("ResourceCycle", "MissingDefaultResource")
+    }
+
+   //sensitiveOptions {
+            //collapseToAssetFile （"dex”） //keep this string same as c++ fakeDex method last param
+            /**confing packages or classe with no ext but this cant include application class or application ref classes **/
+            //collapsePackage ("com.google")
+            //collapsePackage ("com.vungle")
+            //collapsePackage ("com.inmobi")
+            //collapsePackage ("com.adcolony")
+            //collapsePackage ("com.applovin")
+            //collapsePackage ("com.chartboost")
+    // }
+
+     packaging { jniLibs { keepDebugSymbols += listOf("**/armeabi-v7a/*.so", "**/arm64-v8a/*.so") } }
+}
+
+dependencies {
+    implementation(fileTree("libs") { include("*.jar") })
+}
