@@ -3,6 +3,11 @@ version '1.0-SNAPSHOT'
 
 allprojects {
     apply plugin: 'java'
+    configurations.all {
+        // apktool-lib 3.0.3 / smali publish Guava with android+jre variants;
+        // Gradle 6.3 needs an explicit -jre pin to resolve runtimeClasspath.
+        resolutionStrategy.force 'com.google.guava:guava:31.1-jre'
+    }
     dependencies {
         implementation 'org.slf4j:slf4j-api:1.7.30'
         compileOnly 'org.jetbrains:annotations:20.1.0'

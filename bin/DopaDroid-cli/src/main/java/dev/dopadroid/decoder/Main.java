@@ -16,13 +16,16 @@
  */
 package dev.dopadroid.decoder;
 
-import brut.androlib.*;
-import brut.androlib.err.CantFindFrameworkResException;
-import brut.androlib.err.InFileNotFoundException;
-import brut.androlib.err.OutDirExistsException;
+import brut.androlib.ApkBuilder;
+import brut.androlib.ApkDecoder;
+import brut.androlib.Config;
+import brut.androlib.exceptions.AndrolibException;
+import brut.androlib.exceptions.FrameworkNotFoundException;
+import brut.androlib.exceptions.InFileNotFoundException;
+import brut.androlib.exceptions.OutDirExistsException;
+import brut.androlib.res.AaptManager;
+import brut.androlib.res.Framework;
 import brut.common.BrutException;
-import brut.directory.DirectoryException;
-import brut.util.AaptManager;
 import dev.dopadroid.decoder.api.Transfer;
 import com.luhuiguo.chinese.ChineseUtils;
 import com.luhuiguo.chinese.pinyin.PinyinFormat;
@@ -126,8 +129,14 @@ public class Main {
         }).translate();
     }
 
+    private static final String APKTOOL_VERSION = "3.0.3";
+
+    private static Config newConfig() {
+        return new Config(APKTOOL_VERSION);
+    }
+
     private static void cmdDecode(CommandLine cli) throws AndrolibException {
-        ApkDecoder decoder = new ApkDecoder();
+        Config config = newConfig();
 
         int paraCount = cli.getArgList().size();
         String apkName = cli.getArgList().get(paraCount - 1);
@@ -135,48 +144,46 @@ public class Main {
 
         // check for options
         if (cli.hasOption("s") || cli.hasOption("no-src")) {
-            decoder.setDecodeSources(ApkDecoder.DECODE_SOURCES_NONE);
+            config.setDecodeSources(Config.DecodeSources.NONE);
         }
         if (cli.hasOption("only-main-classes")) {
-            decoder.setDecodeSources(ApkDecoder.DECODE_SOURCES_SMALI_ONLY_MAIN_CLASSES);
+            config.setDecodeSources(Config.DecodeSources.ONLY_MAIN_CLASSES);
         }
         if (cli.hasOption("d") || cli.hasOption("debug")) {
             System.err.println("SmaliDebugging has been removed in 2.1.0 onward. Please see: https://github.com/iBotPeaches/Apktool/issues/1061");
             System.exit(1);
         }
         if (cli.hasOption("b") || cli.hasOption("no-debug-info")) {
-            decoder.setBaksmaliDebugMode(false);
+            config.setBaksmaliDebugMode(false);
         }
         if (cli.hasOption("t") || cli.hasOption("frame-tag")) {
-            decoder.setFrameworkTag(cli.getOptionValue("t"));
+            config.setFrameworkTag(cli.getOptionValue("t"));
         }
         if (cli.hasOption("f") || cli.hasOption("force")) {
-            decoder.setForceDelete(true);
+            config.setForced(true);
         }
         if (cli.hasOption("r") || cli.hasOption("no-res")) {
-            decoder.setDecodeResources(ApkDecoder.DECODE_RESOURCES_NONE);
+            config.setDecodeResources(Config.DecodeResources.NONE);
         }
         if (cli.hasOption("force-manifest")) {
-            decoder.setForceDecodeManifest(ApkDecoder.FORCE_DECODE_MANIFEST_FULL);
+            // 3.x: decode only the compiled manifest when resources are skipped.
+            config.setDecodeResources(Config.DecodeResources.ONLY_MANIFEST);
         }
         if (cli.hasOption("no-assets")) {
-            decoder.setDecodeAssets(ApkDecoder.DECODE_ASSETS_NONE);
+            config.setDecodeAssets(Config.DecodeAssets.NONE);
         }
         if (cli.hasOption("k") || cli.hasOption("keep-broken-res")) {
-            decoder.setKeepBrokenResources(true);
+            config.setKeepBrokenResources(true);
         }
         if (cli.hasOption("p") || cli.hasOption("frame-path")) {
-            decoder.setFrameworkDir(cli.getOptionValue("p"));
+            config.setFrameworkDirectory(cli.getOptionValue("p"));
         }
         if (cli.hasOption("m") || cli.hasOption("match-original")) {
-            decoder.setAnalysisMode(true, false);
+            config.setAnalysisMode(true);
         }
-        if (cli.hasOption("api") || cli.hasOption("api-level")) {
-            decoder.setApi(Integer.parseInt(cli.getOptionValue("api")));
-        }
+        // api-level was removed from ApkDecoder in apktool 3.x; ignore if present.
         if (cli.hasOption("o") || cli.hasOption("output")) {
             outDir = new File(cli.getOptionValue("o"));
-            decoder.setOutDir(outDir);
         } else {
             // make out folder manually using name of apk
             String outName = apkName;
@@ -186,13 +193,10 @@ public class Main {
             // make file from path
             outName = new File(outName).getName();
             outDir = new File(outName);
-            decoder.setOutDir(outDir);
         }
 
-        decoder.setApkFile(new File(apkName));
-
         try {
-            decoder.decode();
+            new ApkDecoder(new File(apkName), config).decode(outDir);
         } catch (OutDirExistsException ex) {
             System.err
                     .println("Destination directory ("
@@ -203,23 +207,15 @@ public class Main {
         } catch (InFileNotFoundException ex) {
             System.err.println("Input file (" + apkName + ") " + "was not found or was not readable.");
             System.exit(1);
-        } catch (CantFindFrameworkResException ex) {
+        } catch (FrameworkNotFoundException ex) {
             System.err
-                    .println("Can't find framework resources for package of id: "
-                            + String.valueOf(ex.getPkgId())
-                            + ". You must install proper "
+                    .println("Can't find framework resources for package. "
+                            + "You must install proper "
                             + "framework files, see project website for more info.");
             System.exit(1);
-        } catch (IOException ex) {
-            System.err.println("Could not modify file. Please ensure you have permission.");
+        } catch (AndrolibException ex) {
+            System.err.println(ex.getMessage());
             System.exit(1);
-        } catch (DirectoryException ex) {
-            System.err.println("Could not modify internal dex files. Please ensure you have permission.");
-            System.exit(1);
-        } finally {
-            try {
-                decoder.close();
-            } catch (IOException ignored) {}
         }
     }
 
@@ -227,40 +223,36 @@ public class Main {
         String[] args = cli.getArgs();
         String appDirName = args.length < 2 ? "." : args[1];
         File outFile;
-        ApkOptions apkOptions = new ApkOptions();
+        Config config = newConfig();
 
         // check for build options
         if (cli.hasOption("f") || cli.hasOption("force-all")) {
-            apkOptions.forceBuildAll = true;
+            config.setForced(true);
         }
         if (cli.hasOption("d") || cli.hasOption("debug")) {
             System.out.println("SmaliDebugging has been removed in 2.1.0 onward. Please see: https://github.com/iBotPeaches/Apktool/issues/1061");
-            apkOptions.debugMode = true;
+            config.setDebuggable(true);
         }
         if (cli.hasOption("v") || cli.hasOption("verbose")) {
-            apkOptions.verbose = true;
+            config.setVerbose(true);
         }
         if (cli.hasOption("a") || cli.hasOption("aapt")) {
-            apkOptions.aaptPath = cli.getOptionValue("a");
+            config.setAaptBinary(cli.getOptionValue("a"));
         }
         if (cli.hasOption("c") || cli.hasOption("copy-original")) {
-            System.err.println("-c/--copy-original has been deprecated. Removal planned for v2.5.0 (#2129)");
-            apkOptions.copyOriginalFiles = true;
+            config.setCopyOriginal(true);
         }
         if (cli.hasOption("p") || cli.hasOption("frame-path")) {
-            apkOptions.frameworkFolderLocation = cli.getOptionValue("p");
+            config.setFrameworkDirectory(cli.getOptionValue("p"));
         }
         if (cli.hasOption("nc") || cli.hasOption("no-crunch")) {
-            apkOptions.noCrunch = true;
+            config.setNoCrunch(true);
         }
 
-        // Temporary flag to enable the use of aapt2. This will tranform in time to a use-aapt1 flag, which will be
-        // legacy and eventually removed.
+        // Temporary flag to enable the use of aapt2. This will transform in time to a use-aapt1 flag.
+        // apktool 3.x defaults to aapt2; keep the flag as a no-op acknowledgement.
         if (cli.hasOption("use-aapt2")) {
-            apkOptions.useAapt2 = true;
-        }
-        if (cli.hasOption("api") || cli.hasOption("api-level")) {
-            apkOptions.forceApi = Integer.parseInt(cli.getOptionValue("api"));
+            // no-op on 3.x
         }
         if (cli.hasOption("o") || cli.hasOption("output")) {
             outFile = new File(cli.getOptionValue("o"));
@@ -271,9 +263,9 @@ public class Main {
         // try and build apk
         try {
             if (cli.hasOption("a") || cli.hasOption("aapt")) {
-                apkOptions.aaptVersion = AaptManager.getAaptVersion(cli.getOptionValue("a"));
+                AaptManager.getBinaryVersion(new File(cli.getOptionValue("a")));
             }
-            new Androlib(apkOptions).build(new File(appDirName), outFile);
+            new ApkBuilder(new File(appDirName), config).build(outFile);
         } catch (BrutException ex) {
             System.err.println(ex.getMessage());
             System.exit(1);
@@ -284,38 +276,38 @@ public class Main {
         int paraCount = cli.getArgList().size();
         String apkName = cli.getArgList().get(paraCount - 1);
 
-        ApkOptions apkOptions = new ApkOptions();
+        Config config = newConfig();
         if (cli.hasOption("p") || cli.hasOption("frame-path")) {
-            apkOptions.frameworkFolderLocation = cli.getOptionValue("p");
+            config.setFrameworkDirectory(cli.getOptionValue("p"));
         }
         if (cli.hasOption("t") || cli.hasOption("tag")) {
-            apkOptions.frameworkTag = cli.getOptionValue("t");
+            config.setFrameworkTag(cli.getOptionValue("t"));
         }
-        new Androlib(apkOptions).installFramework(new File(apkName));
+        new Framework(config).install(new File(apkName));
     }
 
     private static void cmdPublicizeResources(CommandLine cli) throws AndrolibException {
         int paraCount = cli.getArgList().size();
         String apkName = cli.getArgList().get(paraCount - 1);
 
-        new Androlib().publicizeResources(new File(apkName));
+        new Framework(newConfig()).publicizeResources(new File(apkName));
     }
 
     private static void cmdEmptyFrameworkDirectory(CommandLine cli) throws AndrolibException {
-        ApkOptions apkOptions = new ApkOptions();
+        Config config = newConfig();
 
         if (cli.hasOption("f") || cli.hasOption("force")) {
-            apkOptions.forceDeleteFramework = true;
+            config.setForced(true);
         }
         if (cli.hasOption("p") || cli.hasOption("frame-path")) {
-            apkOptions.frameworkFolderLocation = cli.getOptionValue("p");
+            config.setFrameworkDirectory(cli.getOptionValue("p"));
         }
 
-        new Androlib(apkOptions).emptyFrameworkDirectory();
+        new Framework(config).cleanDirectory();
     }
 
     private static void _version() {
-        System.out.println(Androlib.getVersion());
+        System.out.println(APKTOOL_VERSION);
     }
 
     @SuppressWarnings("static-access")
@@ -562,9 +554,8 @@ public class Main {
 
         // print out license info prior to formatter.
         System.out.println(
-                "Apktool v" + Androlib.getVersion() + " - a tool for reengineering Android apk files\n" +
-                        "with smali v" + ApktoolProperties.get("smaliVersion") +
-                        " and baksmali v" + ApktoolProperties.get("baksmaliVersion") + "\n" +
+                "Apktool v" + APKTOOL_VERSION + " - a tool for reengineering Android apk files\n" +
+                        "with Google/Android smali line (com.android.tools.smali)\n" +
                         "Copyright 2014 Ryszard Wiśniewski <brut.alll@gmail.com>\n" +
                         "Updated by Connor Tumbleson <connor.tumbleson@gmail.com>" );
         if (isAdvanceMode()) {

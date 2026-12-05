@@ -1,4 +1,3 @@
-
 pluginManagement {
     repositories {
         maven { url 'https://maven.aliyun.com/repository/public' }
@@ -24,10 +23,3 @@ include 'distribution:dex2jar'
 include 'distribution:il2cpp'
 include 'distribution:project'
 include 'distribution:apktool'
-include 'distribution:apktool:brut.apktool:apktool-lib'
-include 'distribution:apktool:brut.j.common'
-include 'distribution:apktool:brut.j.util'
-include 'distribution:apktool:brut.j.dir'
-
-
-

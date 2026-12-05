@@ -1,6 +1,6 @@
 package dev.dopadroid.decoder.transforms;
 
-import brut.androlib.meta.MetaInfo;
+import brut.androlib.meta.ApkInfo;
 import dev.dopadroid.decoder.api.AndroidProject;
 import dev.dopadroid.decoder.apktool.Resources;
 import dev.dopadroid.decoder.api.Apk;
@@ -10,11 +10,10 @@ import dev.dopadroid.decoder.util.FileUtils;
 import dev.dopadroid.decoder.util.ManifestEditor;
 import org.dom4j.DocumentException;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -47,10 +46,11 @@ public class ResourceProcesser extends Transform {
     private void meta(AndroidProject androidProject) {
         File manifest = androidProject.getAndroidManifest();
         AndroidProject.ManifestInfo manifestInfo = new AndroidProject.ManifestInfo();
-        MetaInfo metaInfo = null;
+        ApkInfo apkInfo = null;
         try {
-            metaInfo = MetaInfo.load(new FileInputStream(androidProject.getYmlFile()));
-        } catch (FileNotFoundException ex) {
+            // apktool 3.x writes apktool.yml via ApkInfo; load from the decode out dir.
+            apkInfo = ApkInfo.load(androidProject.getMain());
+        } catch (Exception ex) {
             ex.printStackTrace();
         }
 
@@ -64,11 +64,12 @@ public class ResourceProcesser extends Transform {
         } catch (DocumentException e) {
             e.printStackTrace();
         }
-        if(metaInfo!=null){
-            manifestInfo.setVersionCode(metaInfo.versionInfo.versionCode);
-            manifestInfo.setVersionName(metaInfo.versionInfo.versionName);
-            manifestInfo.setMinSdkVersion(metaInfo.sdkInfo.get("minSdkVersion"));
-            manifestInfo.setTargetSdkVersion(metaInfo.sdkInfo.get("targetSdkVersion"));
+        if(apkInfo!=null){
+            // VersionInfo.versionCode is int in 3.x; ManifestInfo still stores String.
+            manifestInfo.setVersionCode(String.valueOf(apkInfo.getVersionInfo().getVersionCode()));
+            manifestInfo.setVersionName(apkInfo.getVersionInfo().getVersionName());
+            manifestInfo.setMinSdkVersion(apkInfo.getSdkInfo().getMinSdkVersion());
+            manifestInfo.setTargetSdkVersion(apkInfo.getSdkInfo().getTargetSdkVersion());
         }
         androidProject.addIntermediate(AndroidProject.INTERMEDIATE_MANIFESTINFO,manifestInfo);
 
@@ -112,6 +113,122 @@ public class ResourceProcesser extends Transform {
                 assets.mkdirs();
             }
             originalResources.renameTo(new File(assets,"original"));
+        }
+        // apktool 3.x puts AGP-injected META-INF build metadata into unknown/
+        // (renamed above to resources). AGP writes the same APK paths again.
+        relocateAgpPackagingConflicts(androidProject);
+    }
+
+    /**
+     * Move AGP self-injected packaging metadata out of src/main/resources into
+     * src/main/assets/original/, keeping the same relative path so the files are
+     * preserved but no longer collide with AGP's package-time META-INF writes.
+     * Does not touch META-INF/services (SPI entries must keep their APK path).
+     */
+    private void relocateAgpPackagingConflicts(AndroidProject androidProject) {
+        File resourcesDir = androidProject.getResources();
+        if (resourcesDir == null || !resourcesDir.exists()) {
+            return;
+        }
+        File assetsOriginal = new File(androidProject.getAssets(), "original");
+        // Entire META-INF/com/android/build/gradle/ (app-metadata.properties,
+        // and aar-metadata.properties if present).
+        File agpGradleMeta = new File(resourcesDir,
+                "META-INF" + File.separator + "com" + File.separator
+                        + "android" + File.separator + "build" + File.separator + "gradle");
+        if (agpGradleMeta.exists()) {
+            movePreservingRelativePath(agpGradleMeta, resourcesDir, assetsOriginal);
+        }
+        File vcsInfo = new File(resourcesDir,
+                "META-INF" + File.separator + "version-control-info.textproto");
+        if (vcsInfo.isFile()) {
+            movePreservingRelativePath(vcsInfo, resourcesDir, assetsOriginal);
+        }
+        pruneEmptyDirsUpTo(agpGradleMeta, resourcesDir);
+        pruneEmptyDirsUpTo(new File(resourcesDir, "META-INF"), resourcesDir);
+    }
+
+    private static void movePreservingRelativePath(File source, File fromRoot, File toRoot) {
+        Path relative = fromRoot.toPath().toAbsolutePath()
+                .relativize(source.toPath().toAbsolutePath());
+        File dest = toRoot.toPath().resolve(relative).toFile();
+        File destParent = dest.getParentFile();
+        if (destParent != null && !destParent.exists()) {
+            destParent.mkdirs();
+        }
+        if (source.isDirectory()) {
+            moveDirectoryMerge(source, dest);
+            return;
+        }
+        if (dest.exists() && !dest.delete()) {
+            System.err.println("Failed to replace existing file: " + dest.getAbsolutePath());
+            return;
+        }
+        if (!source.renameTo(dest)) {
+            try {
+                Files.move(source.toPath(), dest.toPath());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static void moveDirectoryMerge(File sourceDir, File destDir) {
+        if (!destDir.exists()) {
+            if (sourceDir.renameTo(destDir)) {
+                return;
+            }
+            if (!destDir.mkdirs()) {
+                System.err.println("Failed to create dest dir: " + destDir.getAbsolutePath());
+                return;
+            }
+        }
+        File[] children = sourceDir.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                File target = new File(destDir, child.getName());
+                if (child.isDirectory()) {
+                    moveDirectoryMerge(child, target);
+                } else {
+                    if (target.exists() && !target.delete()) {
+                        System.err.println("Failed to replace: " + target.getAbsolutePath());
+                        continue;
+                    }
+                    if (!child.renameTo(target)) {
+                        try {
+                            Files.move(child.toPath(), target.toPath());
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            }
+        }
+        String[] leftover = sourceDir.list();
+        if (leftover == null || leftover.length == 0) {
+            sourceDir.delete();
+        }
+    }
+
+    private static void pruneEmptyDirsUpTo(File start, File stopRoot) {
+        if (start == null || stopRoot == null) {
+            return;
+        }
+        Path stop = stopRoot.toPath().toAbsolutePath().normalize();
+        File current = start.exists() ? start : start.getParentFile();
+        while (current != null) {
+            Path cur = current.toPath().toAbsolutePath().normalize();
+            if (cur.equals(stop) || !cur.startsWith(stop)) {
+                break;
+            }
+            String[] names = current.list();
+            if (names != null && names.length > 0) {
+                break;
+            }
+            if (!current.delete()) {
+                break;
+            }
+            current = current.getParentFile();
         }
     }
     void fixRes(AndroidProject androidProject) {
