@@ -76,11 +76,15 @@ public class Main {
 
         boolean cmdFound = false;
         for (String opt : commandLine.getArgs()) {
-            if(opt.equalsIgnoreCase("dd")||opt.equalsIgnoreCase("decode")){
+            if (opt.equalsIgnoreCase("decode")) {
+                System.err.println("'decode' is no longer supported. Use dd (generate project) or d (apktool unpack).");
+                System.err.println("'decode' 已不再支持。请使用 dd（生成 Android 工程）或 d（apktool 解包）。");
+                System.exit(1);
+                return;
+            } else if (opt.equalsIgnoreCase("dd")) {
                 cmdFakeProject(commandLine);
                 cmdFound = true;
-            }
-            if (opt.equalsIgnoreCase("d") || opt.equalsIgnoreCase("decode")) {
+            } else if (opt.equalsIgnoreCase("d")) {
                 cmdDecode(commandLine);
                 cmdFound = true;
             } else if (opt.equalsIgnoreCase("b") || opt.equalsIgnoreCase("build")) {
@@ -552,35 +556,30 @@ public class Main {
         HelpFormatter formatter = new HelpFormatter();
         formatter.setWidth(120);
 
-        // print out license info prior to formatter.
-        System.out.println(
-                "Apktool v" + APKTOOL_VERSION + " - a tool for reengineering Android apk files\n" +
-                        "with Google/Android smali line (com.android.tools.smali)\n" +
-                        "Copyright 2014 Ryszard Wiśniewski <brut.alll@gmail.com>\n" +
-                        "Updated by Connor Tumbleson <connor.tumbleson@gmail.com>" );
+        System.out.println("DopaDroid - generate an Android Studio project from an APK");
+        System.out.println("");
+        System.out.println("Usage:");
+        System.out.println("  java -jar <jar> " + verbosityHelp() + "dd <apk> [-o|--output <dir>]");
+        System.out.println("  java -jar <jar> --version");
+        System.out.println("  java -jar <jar> --advanced");
+        System.out.println("");
+        formatter.printHelp("java -jar <jar> " + verbosityHelp(), normalOptions);
+        System.out.println("");
+        System.out.println("Legacy apktool commands:");
         if (isAdvanceMode()) {
-            System.out.println("Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0)\n");
-        }else {
-            System.out.println("");
-        }
-
-        // 4 usage outputs (general, frameworks, decode, build)
-        formatter.printHelp("apktool " + verbosityHelp(), normalOptions);
-        formatter.printHelp("apktool " + verbosityHelp() + "if|install-framework [options] <framework.apk>", frameOptions);
-        formatter.printHelp("apktool " + verbosityHelp() + "d[ecode] [options] <file_apk>", DecodeOptions);
-        formatter.printHelp("apktool " + verbosityHelp() + "b[uild] [options] <app_path>", BuildOptions);
-        if (isAdvanceMode()) {
-            formatter.printHelp("apktool " + verbosityHelp() + "publicize-resources <file_path>", emptyOptions);
-            formatter.printHelp("apktool " + verbosityHelp() + "empty-framework-dir [options]", emptyFrameworkOptions);
+            formatter.printHelp("java -jar <jar> " + verbosityHelp() + "d [options] <file_apk>", DecodeOptions);
+            formatter.printHelp("java -jar <jar> " + verbosityHelp() + "b|build [options] <app_path>", BuildOptions);
+            formatter.printHelp("java -jar <jar> " + verbosityHelp() + "if|install-framework [options] <framework.apk>", frameOptions);
+            formatter.printHelp("java -jar <jar> " + verbosityHelp() + "publicize-resources <file_path>", emptyOptions);
+            formatter.printHelp("java -jar <jar> " + verbosityHelp() + "empty-framework-dir [options]", emptyFrameworkOptions);
             System.out.println("");
         } else {
+            System.out.println("  d [options] <file_apk>                  apktool unpack (does not generate a project)");
+            System.out.println("  b|build [options] <app_path>            apktool rebuild");
+            System.out.println("  if|install-framework [options] <framework.apk>");
+            System.out.println("  Use --advanced to list all legacy apktool options.");
             System.out.println("");
         }
-
-        // print out more information
-        System.out.println(
-                "For additional info, see: http://ibotpeaches.github.io/Apktool/ \n"
-                        + "For smali/baksmali info, see: https://github.com/JesusFreke/smali");
     }
 
     private static void setupLogging(final Verbosity verbosity) {
