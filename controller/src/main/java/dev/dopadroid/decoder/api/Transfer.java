@@ -2,9 +2,9 @@ package dev.dopadroid.decoder.api;
 import dev.dopadroid.decoder.pipeline.TransformInvocation;
 import dev.dopadroid.decoder.pipeline.TransformManager;
 import dev.dopadroid.decoder.transforms.*;
-import dev.dopadroid.decoder.transforms.*;
 
 import java.io.File;
+import java.util.Locale;
 
 public class Transfer {
     private File in;
@@ -15,18 +15,19 @@ public class Transfer {
         out = new File(outPath);
         this.transformInvocation = transformInvocation;
     }
-    public void translate(){
+    public boolean translate(){
+        if(!in.exists()){
+            transformInvocation.callBack("In file not exist..");
+            return false;
+        }
+        if(!in.isFile() || !in.getName().toLowerCase(Locale.ROOT).endsWith(".apk")){
+            transformInvocation.callBack("not a apk file..");
+            return false;
+        }
         TransformManager transformManager = new TransformManager(transformInvocation);
         Apk apk = new Apk(in);
         AndroidProject androidProject = new AndroidProject(out);
         System.out.println(apk.getApkFile().getAbsolutePath());
-        if(!in.exists()){
-            transformInvocation.callBack("In file not exist..");
-            return;
-        }
-        if(!in.getAbsolutePath().endsWith(".apk")){
-            transformInvocation.callBack("not a apk file..");
-        }
         //Decoder
         transformManager.addTransform(new ResourceProcesser(apk,androidProject));
         transformManager.addTransform(new DexToSmali(apk,androidProject));
@@ -43,6 +44,6 @@ public class Transfer {
 
         //fix
         transformManager.addTransform(new Project(apk,androidProject));
-        transformManager.action();
+        return transformManager.action();
     }
 }

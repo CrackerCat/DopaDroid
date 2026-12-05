@@ -9,6 +9,8 @@ import dev.dopadroid.decoder.util.FileUtils;
 import dev.dopadroid.decoder.util.TextUtil;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Project extends Transform {
     public Project(Apk apk, AndroidProject androidProject) {
@@ -39,41 +41,42 @@ public class Project extends Transform {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        //ABI
-        String abiStr = "";
+        //ABI: list real jniLibs dirs only; default ARM filters when there is no JNI at all.
         File targetjniLibs = androidProject.getjniLibs();
         File jniLibsARMV7A = new File(targetjniLibs,"armeabi-v7a");
         File armeabi = new File(targetjniLibs,"armeabi");
         if(armeabi.exists()&&!jniLibsARMV7A.exists()){
             armeabi.renameTo(jniLibsARMV7A);
         }
-        if(jniLibsARMV7A.exists()){
-            if(TextUtil.isEmpty(abiStr)){
-                abiStr = "\"armeabi-v7a\"";
-            }else {
-                abiStr = abiStr + ", \"armeabi-v7a\"";
+        String[] abiOrder = new String[]{"armeabi-v7a", "arm64-v8a", "x86", "x86_64", "armeabi"};
+        List<String> abis = new ArrayList<>();
+        File[] jniDirs = targetjniLibs.isDirectory() ? targetjniLibs.listFiles() : null;
+        if (jniDirs != null) {
+            List<String> found = new ArrayList<>();
+            for (File dir : jniDirs) {
+                if (dir.isDirectory()) {
+                    found.add(dir.getName());
+                }
             }
-        }
-        File jniLibsARM64V8A = new File(targetjniLibs,"arm64-v8a");
-        if(jniLibsARM64V8A.exists()){
-            if(TextUtil.isEmpty(abiStr)){
-                abiStr = "\"arm64-v8a\"";
-            }else {
-                abiStr = abiStr + ", \"arm64-v8a\"";
+            for (String abi : abiOrder) {
+                if (found.remove(abi)) {
+                    abis.add(abi);
+                }
             }
+            abis.addAll(found);
         }
-        if(!jniLibsARMV7A.exists()&&!jniLibsARM64V8A.exists()&&!armeabi.exists()){
+        String abiStr;
+        if (abis.isEmpty()) {
             abiStr = "\"armeabi-v7a\", \"arm64-v8a\"";
-        }
-        File jniLibsX86 = new File(targetjniLibs,"x86");
-
-        if(jniLibsX86.exists()){
-            abiStr = abiStr + ", \"x86\"";
-        }
-
-        File jniLibsX86_64 = new File(targetjniLibs,"x86_64");
-        if(jniLibsX86_64.exists()){
-            abiStr = abiStr + ", \"x86_64\"";
+        } else {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < abis.size(); i++) {
+                if (i > 0) {
+                    sb.append(", ");
+                }
+                sb.append('"').append(abis.get(i)).append('"');
+            }
+            abiStr = sb.toString();
         }
 
         try {

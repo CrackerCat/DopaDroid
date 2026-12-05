@@ -78,7 +78,6 @@ public class Main {
         for (String opt : commandLine.getArgs()) {
             if (opt.equalsIgnoreCase("decode")) {
                 System.err.println("'decode' is no longer supported. Use dd (generate project) or d (apktool unpack).");
-                System.err.println("'decode' 已不再支持。请使用 dd（生成 Android 工程）或 d（apktool 解包）。");
                 System.exit(1);
                 return;
             } else if (opt.equalsIgnoreCase("dd")) {
@@ -114,23 +113,40 @@ public class Main {
     }
 
     private static void cmdFakeProject(CommandLine cli) {
-        int paraCount = cli.getArgList().size();
-        String apkName = cli.getArgList().get(paraCount - 1);
+        String apkName = null;
+        java.util.List<String> args = cli.getArgList();
+        for (int i = 0; i < args.size(); i++) {
+            if ("dd".equalsIgnoreCase(args.get(i))) {
+                if (i + 1 < args.size()) {
+                    apkName = args.get(i + 1);
+                }
+                break;
+            }
+        }
+        if (apkName == null || apkName.isEmpty()) {
+            System.err.println("Missing APK path. Usage: java -jar <jar> dd <apk> [-o|--output <dir>]");
+            System.exit(1);
+            return;
+        }
         String outDir = null;
         if(cli.hasOption("o") || cli.hasOption("output")){
             outDir =  cli.getOptionValue("o");
         }
         if(outDir==null){
             File originalFile = new File(apkName);
-            File projectFile = new File(originalFile.getParent(), ChineseUtils.toPinyin(originalFile.getName().replace(".apk",""), PinyinFormat.TONELESS_PINYIN_FORMAT).replace(" ","-"));
+            File parent = originalFile.getParentFile();
+            File projectFile = new File(parent != null ? parent : new File("."), ChineseUtils.toPinyin(originalFile.getName().replace(".apk",""), PinyinFormat.TONELESS_PINYIN_FORMAT).replace(" ","-"));
             outDir = projectFile.getAbsolutePath();
         }
-        new Transfer(apkName, outDir, new TransformInvocation() {
+        boolean ok = new Transfer(apkName, outDir, new TransformInvocation() {
             @Override
             public void callBack(String msg) {
                 Logger.getLogger(Transfer.class.getName()).info(msg);
             }
         }).translate();
+        if (!ok) {
+            System.exit(1);
+        }
     }
 
     private static final String APKTOOL_VERSION = "3.0.3";

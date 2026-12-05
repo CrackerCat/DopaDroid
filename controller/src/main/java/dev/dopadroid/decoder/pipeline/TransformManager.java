@@ -24,12 +24,13 @@ public class TransformManager {
      public void addTransform(Transform transform){
           transforms.add(transform);
      }
-     public void action() {
+     public boolean action() {
         for (Transform transform:transforms){
              if(!transform.transform(transformInvocation)) {
-                  transformInvocation.callBack("finish on "+transform.getClass().getName());
-                  return;
+                  transformInvocation.callBack("failed on "+transform.getClass().getName());
+                  return false;
              }
         }
+        return true;
      }
 }

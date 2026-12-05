@@ -231,50 +231,126 @@ public class ResourceProcesser extends Transform {
             current = current.getParentFile();
         }
     }
+    // Only leftover "$" in filenames. Do not rewrite APKTOOL_DUMMY_ / APKTOOL_RENAMED_.
     void fixRes(AndroidProject androidProject) {
+        File res = androidProject.getRes();
+        if (res == null || !res.exists()) {
+            return;
+        }
         try {
-            File fileRes = androidProject.getRes();
-            func(fileRes,fileRes);
-        }catch (Exception e){
+            List<File> files = new ArrayList<>();
+            collectResFiles(res, files);
+            files.sort((a, b) -> Integer.compare(b.getName().length(), a.getName().length()));
+            for (File file : files) {
+                String name = file.getName();
+                if (!name.contains("$")
+                        || name.startsWith("APKTOOL_DUMMY_")
+                        || name.startsWith("APKTOOL_RENAMED_")) {
+                    continue;
+                }
+                String newName = sanitizeDollarFileName(name);
+                if (newName.equals(name)) {
+                    continue;
+                }
+                File dest = uniqueResFile(file.getParentFile(), newName);
+                String oldResName = resourceNameFromFileName(name);
+                String newResName = resourceNameFromFileName(dest.getName());
+                if (!oldResName.equals(newResName)) {
+                    replaceResourceName(res, oldResName, newResName);
+                }
+                if (!file.renameTo(dest)) {
+                    System.err.println("fixRes: failed to rename " + file + " -> " + dest);
+                }
+            }
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    private void func(File res, File file){
-        File[] fs = file.listFiles();
-        for(File f:fs){
-            if(f.isDirectory())	//
-                func(res,f);
-            if(f.isFile()){
-                if(f.getName().startsWith("$")){
-                    File fixName = new File(f.getParent(),f.getName().replace("$",""));
-                    funcRe(res,getFileNameNoEx(f.getName()),getFileNameNoEx(fixName.getName()));
-                    f.renameTo(fixName);
-                }
+
+    private static void collectResFiles(File dir, List<File> out) {
+        File[] children = dir.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            if (child.isDirectory()) {
+                collectResFiles(child, out);
+            } else if (child.isFile()) {
+                out.add(child);
             }
         }
     }
-    public static String getFileNameNoEx(String filename) {
-        if ((filename != null) && (filename.length() > 0)) {
-            int dot = filename.lastIndexOf('.');
-            if ((dot >-1) && (dot < (filename.length()))) {
-                return filename.substring(0, dot);
+
+    private static String fileNameSuffix(String fileName) {
+        String lower = fileName.toLowerCase(java.util.Locale.ROOT);
+        String[] ninePatch = {".9.jpeg", ".9.jpg", ".9.webp", ".9.png"};
+        for (String suffix : ninePatch) {
+            if (lower.endsWith(suffix)) {
+                return fileName.substring(fileName.length() - suffix.length());
             }
         }
-        return filename;
+        int dot = fileName.lastIndexOf('.');
+        if (dot > 0) {
+            return fileName.substring(dot);
+        }
+        return "";
     }
-    private static void funcRe(File file, String oStr, String nStr){
-        File[] fs = file.listFiles();
-        for(File f:fs){
-            if(f.isDirectory())	//
-                funcRe(f,oStr,nStr);
-            if(f.isFile()){
-                try {
-                    if(f.getName().endsWith(".xml")){
-                        FileUtils.autoReplaceStr(f,oStr,nStr);
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
+
+    private static String resourceNameFromFileName(String fileName) {
+        String suffix = fileNameSuffix(fileName);
+        return fileName.substring(0, fileName.length() - suffix.length());
+    }
+
+    private static String sanitizeDollarFileName(String fileName) {
+        String suffix = fileNameSuffix(fileName);
+        String base = fileName.substring(0, fileName.length() - suffix.length()).replace("$", "");
+        if (base.isEmpty()) {
+            base = "res";
+        }
+        if (Character.isDigit(base.charAt(0))) {
+            base = "_" + base;
+        }
+        return base + suffix;
+    }
+
+    private static File uniqueResFile(File dir, String fileName) {
+        File dest = new File(dir, fileName);
+        if (!dest.exists()) {
+            return dest;
+        }
+        String suffix = fileNameSuffix(fileName);
+        String base = fileName.substring(0, fileName.length() - suffix.length());
+        for (int i = 2; i < 1000; i++) {
+            File candidate = new File(dir, base + "_" + i + suffix);
+            if (!candidate.exists()) {
+                return candidate;
+            }
+        }
+        return dest;
+    }
+
+    private static void replaceResourceName(File resDir, String oldName, String newName) {
+        List<File> files = new ArrayList<>();
+        collectResFiles(resDir, files);
+        Pattern ref = Pattern.compile(
+                "([@?][+*]?(?:[\\w.]+:)?[\\w.]+/)" + Pattern.quote(oldName) + "(?![\\w.$])");
+        Pattern attr = Pattern.compile(
+                "(\\b(?:name|parent)\\s*=\\s*[\"'])" + Pattern.quote(oldName) + "([\"'])");
+        String refReplacement = "$1" + Matcher.quoteReplacement(newName);
+        String attrReplacement = "$1" + Matcher.quoteReplacement(newName) + "$2";
+        for (File file : files) {
+            if (!file.getName().endsWith(".xml")) {
+                continue;
+            }
+            try {
+                String original = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                String updated = ref.matcher(original).replaceAll(refReplacement);
+                updated = attr.matcher(updated).replaceAll(attrReplacement);
+                if (!updated.equals(original)) {
+                    Files.write(file.toPath(), updated.getBytes(StandardCharsets.UTF_8));
                 }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }
     }
