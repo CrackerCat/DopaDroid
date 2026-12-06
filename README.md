@@ -2,7 +2,7 @@
 
 A tool translate a apk file to stantard android project include so hook api and il2cpp c++ scaffolding when apk is a unity il2cpp game.
 
-This is a recovery of the previous legendary project(FakerAndroid).
+This is a recovery of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
 
 ## Summary
 - Write code on a apk file elegantly.

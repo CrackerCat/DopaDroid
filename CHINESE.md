@@ -1,7 +1,7 @@
 # DopaDroid([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
 A tool translate apk file to common android project and support so hook and include il2cpp c++ scaffolding when apk is a il2cpp game apk
 
-This is a recovery of the previous legendary project(FakerAndroid). 
+This is a recovery of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)). 
 
 ## 简介
 - 优雅地在一个Apk上写代码
