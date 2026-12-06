@@ -613,6 +613,9 @@ public class Main {
         printUsageCommand("java -jar <jar> --version", "Print the DopaDroid version");
         printUsageCommand("java -jar <jar> --advanced", "Show all leftover apktool options");
         System.out.println("");
+        System.out.println("Generating IL2CPP scaffolding requires a local .NET install: https://dotnet.microsoft.com/download");
+        System.out.println("macOS and Linux users need to install this themselves.");
+        System.out.println("");
         formatter.printHelp("java -jar <jar> " + verbosityHelp(), normalOptions);
         System.out.println("");
         System.out.println("Legacy apktool commands:");
