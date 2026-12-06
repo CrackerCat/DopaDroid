@@ -1,79 +1,125 @@
-# DopaDroid ([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
+# DopaDroid
 
 English · [中文](CHINESE.md)
 
-A tool translate a apk file to stantard android project include so hook api and il2cpp c++ scaffolding when apk is a unity il2cpp game.
+[![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
+[![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
 
-This is a recovery of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
+DopaDroid converts an APK into a standard Android Studio project for secondary development. The generated project supports mixed Java and Smali, and provides a native hook API. For Unity IL2CPP games, it also generates matching C++ scaffolding.
 
-## Summary
-- Write code on a apk file elegantly.
-- The Apk file can be directly converted into Android project for secondary development, supporting so hook. For the game of il2cpp, APK directly generates il2cpp C++ scaffolding
-- What's more to say about transforming the painful reverse environment into a comfortable development environment, saying goodbye to assembly and binary~ 
-## Feature
-- Stantard AndroidStudio android project generated
-- Original java class usage or cover it by compileable java code
-- Hook Api offered for hooking .so method 
-- When apk is a il2cpp game il2cpp c++ scaffoding generated
-- Back compilation voluntary when there is a modification of smali files(AndroidStudio project file tree model)
-- Unlimited possibilities and expansibility. You has the final say
-### Environment
-- Java(18)
-- For Il2cpp Game Apk to generate il2cpp C++ scaffolding .Net environment needed ([Mac&Linux users handle it by yourself](https://dotnet.microsoft.com/download/dotnet/5.0)) 
-### Usage 
-- Download [DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases)
-- cmd ```cd <DopaDroid.jar base dir>``` 
-- cmd ```java -jar DopaDroid.jar dd <apkpath>``` (project will be generated in the same dir of the orininal apk) or ```java -jar DopaDroid.jar dd <apkpath> -o <outdir>```
-- Demo```java -jar DopaDroid.jar dd D:\apk\test.apk``` or ```java -jar DopaDroid.jar dd D:\apk\test.apk -o D:\test```
-### Or Usage 
-- Download [DopaDroid-AS.zip](https://github.com/dopaxio/DopaDroid/releases)
-- AS->File-Settings->Plugin->SettingIcon->InstallPlugin Plugin From Disk->Restart As
-- AS->File->DopaDroid->Choose your apk file
+This is a recovery of the earlier [FakerAndroid](https://github.com/Efaker/FakerAndroid) project.
 
-### Secondary development course
-##### 1、Open the project
-- By Android studio File->open->```<generated project root>```
-- Set project ndk base version 21 best
-- A little modification will be needed by yourself when the res or AndroidManifest.xml can't pass the compiler 
-##### 2、Debug or run the project
-- With a testing machine conected
-- Run 
-##### 3、Advanced
-- Original java class call  
-  With the help of javaScaffoding write your java code to call original class in app moudle(app/src/main/java) 
-- Original java class replacement      
-  Write java code in moudle app（app/src/main/java）,keep the class name and package name corresponding same as the original class
-- Smali increament building  
-  When there is a smali files mod,there is a least files builing 
-- So Hook  
-  With the help of fakeCpp api use jni hook the so method
-- Il2cpp unity script development  
-  With the help of il2cpp Scaffolding and fakeCpp api,use jni have a modification of il2cpp game script
-##### 4、Issues
-- [Issues](https://github.com/dopaxio/DopaDroid/issues)
-##### 5、Demo
-- [DEMO]()
+## Features
 
+- Generates a standard Gradle project that opens in Android Studio
+- Call or replace original classes with handwritten Java / Kotlin
+- Incrementally recompiles Smali changes during the build
+- Provides a native hook API (`hookNative`)
+- Generates C++ scaffolding for Unity IL2CPP games
+- Can collapse classes from selected packages into an asset (`sensitiveOptions`)
 
+## Requirements
 
+| Purpose | Requirement |
+| --- | --- |
+| Run DopaDroid | JDK 8 or later, 17+ recommended |
+| Open the generated project | A recent Android Studio. The project uses Gradle 9.6, compiles app sources as Java 17, and the Gradle daemon defaults to JDK 25 |
+| IL2CPP scaffolding | A local [.NET](https://dotnet.microsoft.com/download) install is required (macOS and Linux users need to install this themselves) |
 
+## Install
 
+Download `DopaDroid.jar` from [Releases](https://github.com/dopaxio/DopaDroid/releases).
 
+Print the version:
 
+```bash
+java -jar DopaDroid.jar --version
+```
 
-        
-        
-        
-        
-        
-      
-                
- 
+Print usage:
 
+```bash
+java -jar DopaDroid.jar
+```
 
+## Usage
 
+Convert an APK into an Android Studio project:
 
+```bash
+java -jar DopaDroid.jar dd <apk-path>
+java -jar DopaDroid.jar dd <apk-path> -o <output-dir>
+```
 
+Examples:
 
+```bash
+java -jar DopaDroid.jar dd ./test.apk
+java -jar DopaDroid.jar dd ./test.apk -o ./out
+```
 
+If `-o` is omitted, the project is created next to the APK. The directory name is derived from the APK file name.
 
+For Unity IL2CPP games, generating scaffolding also requires a local [.NET](https://dotnet.microsoft.com/download) install (macOS and Linux users need to install this themselves).
+
+Then open the generated project root in Android Studio. The first sync may take a while. Keep the `dev.dopadroid.application` plugin already configured in the project; do not replace it with the Android Gradle Plugin.
+
+The main command is `dd`. The JAR still includes leftover apktool-compatible commands (`d`, `b`, `if`, and others). Run `java -jar DopaDroid.jar --advanced` to list all options.
+
+## Secondary development
+
+### Add new code
+
+You can develop on the generated project the same way you would on a normal Android project, including adding new third-party libraries.
+
+### Call original classes
+
+After the first successful build, a Java scaffolding JAR is generated as a dependency. Write Java code in `app/src/main/java` and use that scaffolding to call original classes.
+
+### Replace original classes
+
+In `app/src/main/java`, add Java / Kotlin sources with the same package name and class name as the original class.
+
+### Modify Smali
+
+You can edit Smali directly in the project. The build incrementally recompiles the changes, and the Java scaffolding is updated afterward.
+
+### Native hook
+
+Use the `hookNative` API from JNI to hook functions in `.so` libraries.
+
+### IL2CPP games
+
+If the original APK is a Unity IL2CPP game, use the generated `Il2cpp-Scaffolding` with `hookNative` to hook or replace IL2CPP functions.
+
+### Collapse selected packages
+
+Enable `sensitiveOptions` in `app/build.gradle.kts` to collapse classes from selected packages into an asset. The file name passed to `collapseToAssetFile` must match the last argument of `fakeDex` in C++; the default is `dex`. Do not collapse `Application` or classes it depends on directly.
+
+```kotlin
+import dev.dopadroid.build.gradle.dsl.sensitiveOptions
+
+android {
+    // ...
+    sensitiveOptions {
+        collapseToAssetFile("dex")
+        collapsePackage("com.example.sdk")
+    }
+}
+```
+
+## Limitations
+
+- Some resource-obfuscated APKs may not compile `res` or `AndroidManifest.xml` as-is; fix them from the compiler errors
+- Packed or otherwise not-yet-decodable APKs need to be in a decodable state first
+- Apps with integrity checks may still need extra handling after the project runs
+- Resource decoding can be incomplete for some large or unusual resource layouts
+- If you run out of memory, raise it in Android Studio under Help → Change Memory Settings, or increase `org.gradle.jvmargs` in the project's `gradle.properties`
+
+## Feedback
+
+Please file issues at [Issues](https://github.com/dopaxio/DopaDroid/issues).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
