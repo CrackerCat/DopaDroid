@@ -4,6 +4,7 @@ English · [中文](CHINESE.md)
 
 [![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
+
 Write code on an APK, elegantly.
 
 DopaDroid converts an APK into a standard Android Studio project for secondary development. The generated project supports mixed Java and Smali, and provides a native hook API. For Unity IL2CPP games, it also generates matching C++ scaffolding.
