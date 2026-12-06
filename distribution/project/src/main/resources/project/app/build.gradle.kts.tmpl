@@ -59,16 +59,16 @@ android {
         disable += setOf("ResourceCycle", "MissingDefaultResource")
     }
 
-   //sensitiveOptions {
-            //collapseToAssetFile （"dex”） //keep this string same as c++ fakeDex method last param
-            /**confing packages or classe with no ext but this cant include application class or application ref classes **/
-            //collapsePackage ("com.google")
-            //collapsePackage ("com.vungle")
-            //collapsePackage ("com.inmobi")
-            //collapsePackage ("com.adcolony")
-            //collapsePackage ("com.applovin")
-            //collapsePackage ("com.chartboost")
-    // }
+   //   sensitiveOptions {
+               //collapseToAssetFile("dex") //keep this string same as c++ fakeDex method last param
+               /**confing packages or classe with no ext but this cant include application class or application ref classes **/
+               //collapsePackage ("com.google")
+               //collapsePackage ("com.vungle")
+               //collapsePackage ("com.inmobi")
+               //collapsePackage ("com.adcolony")
+               //collapsePackage ("com.applovin")
+               //collapsePackage ("com.chartboost")
+   //     }
 
      packaging { jniLibs { keepDebugSymbols += listOf("**/armeabi-v7a/*.so", "**/arm64-v8a/*.so") } }
 }
