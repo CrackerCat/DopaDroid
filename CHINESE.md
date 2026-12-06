@@ -7,14 +7,14 @@
 
 DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，便于二次开发。生成的工程支持 Java 与 Smali 混编，并提供 native hook API；若原包为 Unity IL2CPP 游戏，还会生成对应的 C++ 脚手架。
 
-本项目在 [FakerAndroid](https://github.com/Efaker/FakerAndroid) 的基础上继续维护。
+This is a recovery of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
 
 ## 特性
 
 - 生成可用 Android Studio 打开的标准 Gradle 工程
 - 用手写 Java / Kotlin 调用或替换原有类
 - 修改 Smali 后，构建时增量回编译
-- 提供 native hook API（`fakeCpp`）
+- 提供 native hook API（`hookNative`）
 - 针对 Unity IL2CPP 游戏生成 C++ 脚手架
 - 支持将指定包中的类折叠到 asset（`sensitiveOptions`）
 
@@ -24,7 +24,7 @@ DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，�
 | --- | --- |
 | 运行 DopaDroid | JDK 8 或更高版本，建议 17+ |
 | 打开生成的工程 | 较新的 Android Studio。工程使用 Gradle 9.6，应用源码编译级别为 Java 17，Gradle daemon 默认使用 JDK 25 |
-| IL2CPP 脚手架 | 无需另行安装 .NET，工具已内置各平台可执行文件 |
+| IL2CPP 脚手架 | 需安装 [.NET](https://dotnet.microsoft.com/download)（macOS 和 Linux 请自行安装） |
 
 ## 安装
 
@@ -51,18 +51,18 @@ java -jar DopaDroid.jar dd <apk路径> -o <输出目录>
 java -jar DopaDroid.jar dd ./test.apk
 java -jar DopaDroid.jar dd ./test.apk -o ./out
 ```
-
 未指定 `-o` 时，工程会生成在 APK 的同级目录，目录名由 APK 文件名转换而来。
-
 然后用 Android Studio 打开生成后的工程根目录。首次同步可能较久。请保留工程中已配置的 `dev.dopadroid.application` 插件，不要自行改成 Android Gradle Plugin。
-
 主命令是 `dd`。JAR 中仍保留 apktool 兼容命令（`d`、`b`、`if` 等），可运行 `java -jar DopaDroid.jar --advanced` 查看全部选项。
-
 ## 二次开发
 
-### 调用原有类
 
-在 `app/src/main/java` 中编写 Java 代码，借助 Java scaffolding 调用原有类。工程中对应的生成目录名为 `javaScaffoding`。
+### 开发新的代码
+你可以在生成的项目上按正常的android开发方式对项目进行开发且正常支持新三方库的引用
+
+### 调用原有类
+项目完成第一运行后会生成Java scaffolding的jar包依赖
+在 `app/src/main/java` 中编写 Java 代码，借助 Java scaffolding 调用原有类。
 
 ### 替换原有类
 
@@ -74,11 +74,11 @@ java -jar DopaDroid.jar dd ./test.apk -o ./out
 
 ### Native hook
 
-在 JNI 中使用 `fakeCpp` API hook `.so` 中的函数。
+在 JNI 中使用 `hookNative` API hook `.so` 中的函数。
 
 ### IL2CPP 游戏
 
-若原包为 Unity IL2CPP 游戏，可结合生成的 `Il2cpp-Scaffolding` 与 `fakeCpp`，通过 JNI 进行调用或修改。
+若原包为 Unity IL2CPP 游戏，可结合生成的 `Il2cpp-Scaffolding` 使用 `hookNative`对il2cpp中的函数进行hook替换。
 
 ### 折叠指定包
 
@@ -95,19 +95,14 @@ android {
     }
 }
 ```
-
 ## 限制
-
 - 部分经过资源混淆的 APK，`res` 或 `AndroidManifest.xml` 可能无法直接编译，需要根据编译错误自行修正
 - 加固或尚无法直接解码的 APK，需要先处于可解码状态
 - 含完整性校验的应用，工程运行后可能还需要按实际情况处理
 - 部分大型或特殊资源结构的 APK，资源解码可能不完整
 - 如遇内存不足，可在 Android Studio 的 Help → Change Memory Settings 中提高内存，或调大工程 `gradle.properties` 里的 `org.gradle.jvmargs`
-
 ## 反馈
-
 遇到问题请到 [Issues](https://github.com/dopaxio/DopaDroid/issues) 提交。
-
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)。
