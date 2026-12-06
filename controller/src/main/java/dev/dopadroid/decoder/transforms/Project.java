@@ -97,8 +97,36 @@ public class Project extends Transform {
             e.printStackTrace();
         }
 
-        String minSdkVersion = manifestInfo.getMinSdkVersion();
-        //FileUtil.autoReplaceStr(gameBuildGrandle,"{minSdkVersion}",minSdkVersion);
+        // Use the APK minSdk when present; otherwise default to 24.
+        String minSdkVersion = parseSdkInt(manifestInfo.getDeclaredMinSdkVersion());
+        if (minSdkVersion == null) {
+            minSdkVersion = "24";
+        }
+        try {
+            FileUtils.autoReplaceStr(appBuild,"{minSdkVersion}",minSdkVersion);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        // Use the APK compileSdk (compileSdkVersion, else platformBuildVersionCode).
+        // Floor at 37 so the generated project still builds with the current AGP.
+        String compileSdkVersion = parseSdkInt(manifestInfo.getCompileSdkVersion());
+        int compileSdk = 37;
+        if (compileSdkVersion != null) {
+            compileSdk = Math.max(37, Integer.parseInt(compileSdkVersion));
+        }
+        try {
+            FileUtils.autoReplaceStr(appBuild,"{compileSdkVersion}",String.valueOf(compileSdk));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            FileUtils.autoReplaceStr(appBuild,"{noCompress}", formatNoCompress(manifestInfo.getDoNotCompress()));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
         String targetSdkVersion =manifestInfo.getTargetSdkVersion();
 
         if(TextUtil.isEmpty(targetSdkVersion)){
@@ -127,5 +155,78 @@ public class Project extends Transform {
         }
     }
 
+    private static String parseSdkInt(String value) {
+        if (TextUtil.isEmpty(value)) {
+            return null;
+        }
+        try {
+            return Integer.toString(Integer.parseInt(value.trim()));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static final String[] DEFAULT_NO_COMPRESS = new String[]{
+            ".unity3d", ".ress", ".resource", ".obb"
+    };
+
+    private static String formatNoCompress(List<String> fromApk) {
+        List<String> items = new ArrayList<>();
+        for (String value : DEFAULT_NO_COMPRESS) {
+            items.add(value);
+        }
+        if (fromApk != null) {
+            for (String value : fromApk) {
+                if (TextUtil.isEmpty(value) || alreadyHasNoCompress(items, value)) {
+                    continue;
+                }
+                items.add(value);
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) {
+                sb.append(", ");
+            }
+            sb.append('"').append(escapeKotlinString(items.get(i))).append('"');
+        }
+        return sb.toString();
+    }
+
+    private static boolean alreadyHasNoCompress(List<String> items, String value) {
+        for (String existing : items) {
+            if (sameNoCompress(existing, value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean sameNoCompress(String a, String b) {
+        if (a.equals(b)) {
+            return true;
+        }
+        // "png" and ".png" are the same aapt extension.
+        if (a.indexOf('/') < 0 && b.indexOf('/') < 0) {
+            return normalizeExt(a).equalsIgnoreCase(normalizeExt(b));
+        }
+        return false;
+    }
+
+    private static String normalizeExt(String value) {
+        return value.startsWith(".") ? value.substring(1) : value;
+    }
+
+    private static String escapeKotlinString(String value) {
+        StringBuilder sb = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || c == '"' || c == '$') {
+                sb.append('\\');
+            }
+            sb.append(c);
+        }
+        return sb.toString();
+    }
 
 }

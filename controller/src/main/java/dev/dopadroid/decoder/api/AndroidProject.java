@@ -2,6 +2,7 @@ package dev.dopadroid.decoder.api;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AndroidProject {
@@ -109,6 +110,8 @@ public class AndroidProject {
     public static class ManifestInfo {
         private String minSdkVersion;
         private String targetSdkVersion;
+        private String compileSdkVersion;
+        private List<String> doNotCompress;
         private String pakcageName;
         private boolean useLegacyPackaging;
 
@@ -139,6 +142,27 @@ public class AndroidProject {
 
         public void setTargetSdkVersion(String targetSdkVersion) {
             this.targetSdkVersion = targetSdkVersion;
+        }
+
+        /** Raw minSdk from the APK, or null if it was not present. */
+        public String getDeclaredMinSdkVersion() {
+            return minSdkVersion;
+        }
+
+        public String getCompileSdkVersion() {
+            return compileSdkVersion;
+        }
+
+        public void setCompileSdkVersion(String compileSdkVersion) {
+            this.compileSdkVersion = compileSdkVersion;
+        }
+
+        public List<String> getDoNotCompress() {
+            return doNotCompress;
+        }
+
+        public void setDoNotCompress(List<String> doNotCompress) {
+            this.doNotCompress = doNotCompress;
         }
 
         public String getPakcageName() {

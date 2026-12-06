@@ -64,12 +64,55 @@ public class ResourceProcesser extends Transform {
         } catch (DocumentException e) {
             e.printStackTrace();
         }
+        String minSdkVersion = null;
+        String targetSdkVersion = null;
         if(apkInfo!=null){
             // VersionInfo.versionCode is int in 3.x; ManifestInfo still stores String.
-            manifestInfo.setVersionCode(String.valueOf(apkInfo.getVersionInfo().getVersionCode()));
-            manifestInfo.setVersionName(apkInfo.getVersionInfo().getVersionName());
-            manifestInfo.setMinSdkVersion(apkInfo.getSdkInfo().getMinSdkVersion());
-            manifestInfo.setTargetSdkVersion(apkInfo.getSdkInfo().getTargetSdkVersion());
+            if (apkInfo.getVersionInfo() != null) {
+                manifestInfo.setVersionCode(String.valueOf(apkInfo.getVersionInfo().getVersionCode()));
+                manifestInfo.setVersionName(apkInfo.getVersionInfo().getVersionName());
+            }
+            if (apkInfo.getSdkInfo() != null) {
+                minSdkVersion = apkInfo.getSdkInfo().getMinSdkVersion();
+                targetSdkVersion = apkInfo.getSdkInfo().getTargetSdkVersion();
+            }
+        }
+        // apktool.yml may omit sdkInfo; fall back to <uses-sdk> in the manifest.
+        if (manifestEditor != null) {
+            if (minSdkVersion == null || minSdkVersion.isEmpty()) {
+                minSdkVersion = manifestEditor.getMinSdkVersion();
+            }
+            if (targetSdkVersion == null || targetSdkVersion.isEmpty()) {
+                targetSdkVersion = manifestEditor.getTargetSdkVersion();
+            }
+        }
+        if (minSdkVersion != null && !minSdkVersion.isEmpty()) {
+            manifestInfo.setMinSdkVersion(minSdkVersion);
+        }
+        if (targetSdkVersion != null && !targetSdkVersion.isEmpty()) {
+            manifestInfo.setTargetSdkVersion(targetSdkVersion);
+        }
+        if (manifestEditor != null) {
+            String compileSdkVersion = manifestEditor.getCompileSdkVersion();
+            if (compileSdkVersion == null || compileSdkVersion.isEmpty()) {
+                compileSdkVersion = manifestEditor.getPlatformBuildVersionCode();
+            }
+            if (compileSdkVersion != null && !compileSdkVersion.isEmpty()) {
+                manifestInfo.setCompileSdkVersion(compileSdkVersion);
+            }
+        }
+        if (apkInfo != null && apkInfo.getDoNotCompress() != null) {
+            List<String> doNotCompress = new ArrayList<>();
+            for (Object item : apkInfo.getDoNotCompress()) {
+                if (item == null) {
+                    continue;
+                }
+                String value = String.valueOf(item);
+                if (!value.isEmpty()) {
+                    doNotCompress.add(value);
+                }
+            }
+            manifestInfo.setDoNotCompress(doNotCompress);
         }
         androidProject.addIntermediate(AndroidProject.INTERMEDIATE_MANIFESTINFO,manifestInfo);
 

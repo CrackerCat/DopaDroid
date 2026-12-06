@@ -6,11 +6,11 @@ plugins {
 android {
     namespace = "{pkg}"
     compileSdk {
-        version = release(37)
+        version = release({compileSdkVersion})
     }
     defaultConfig {
         applicationId = "{pkg}"
-        minSdk = 24
+        minSdk = {minSdkVersion}
         targetSdk = {targetSdkVersion}
         versionCode = {versionCode}
         versionName = "{versionName}"
@@ -51,7 +51,7 @@ android {
         }
     }
     androidResources {
-        noCompress += listOf(".unity3d", ".ress", ".resource", ".obb")
+        noCompress += listOf({noCompress})
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
     lint {

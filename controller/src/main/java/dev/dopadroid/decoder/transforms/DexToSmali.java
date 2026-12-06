@@ -18,13 +18,29 @@ public class DexToSmali extends Transform {
         transformInvocation.callBack("Translating dexes to smali files....");
         List<String> names = (List<String>) androidProject.getIntermediate(AndroidProject.INTERMEDIATE_DEX_NAMES);
         AndroidProject.ManifestInfo s = (AndroidProject.ManifestInfo) androidProject.getIntermediate(AndroidProject.INTERMEDIATE_MANIFESTINFO);
+        int api = parseApiLevel(s);
         for (String name:names) {
             try {
-                SmaliDecoder.decode(apk.getApkFile(),androidProject.getSmali(),name,true,Integer.valueOf(s.getMinSdkVersion()));
+                SmaliDecoder.decode(apk.getApkFile(),androidProject.getSmali(),name,true,api);
             } catch (DexToSmaliException e) {
                 e.printStackTrace();
             }
         }
         return true;
+    }
+
+    private static int parseApiLevel(AndroidProject.ManifestInfo manifestInfo) {
+        if (manifestInfo == null) {
+            return 23;
+        }
+        String minSdk = manifestInfo.getMinSdkVersion();
+        if (minSdk == null || minSdk.isEmpty()) {
+            return 23;
+        }
+        try {
+            return Integer.parseInt(minSdk.trim());
+        } catch (NumberFormatException e) {
+            return 23;
+        }
     }
 }
