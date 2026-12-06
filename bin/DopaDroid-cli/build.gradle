@@ -3,14 +3,40 @@ plugins {
 }
 apply plugin: 'com.github.johnrengelman.shadow'
 group 'dev.dopadroid'
-version '1.0.38'
+version '1.0.11'
 repositories {
     google()
     mavenCentral()
 }
+def versionPropertiesDir = "$buildDir/generated-resources/version"
+task writeVersionProperties {
+    def output = file("$versionPropertiesDir/dopadroid-version.properties")
+    outputs.file output
+    inputs.property 'version', version
+    doLast {
+        output.parentFile.mkdirs()
+        output.setText("version=${version}\n", 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir versionPropertiesDir
+processResources.dependsOn writeVersionProperties
+
 jar {
     manifest {
-        attributes 'Main-Class' : 'dev.dopadroid.decoder.Main'
+        attributes(
+            'Main-Class': 'dev.dopadroid.decoder.Main',
+            'Implementation-Title': 'DopaDroid',
+            'Implementation-Version': version
+        )
+    }
+}
+shadowJar {
+    manifest {
+        attributes(
+            'Main-Class': 'dev.dopadroid.decoder.Main',
+            'Implementation-Title': 'DopaDroid',
+            'Implementation-Version': version
+        )
     }
 }
 dependencies {

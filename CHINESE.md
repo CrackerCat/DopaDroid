@@ -50,7 +50,6 @@ resources.arsc decode 兼容，目前混淆某些大型 apk Res decoder有问题
 各种不理想情况兼容
 ##### 5、遇到问题了？兄弟别走肯定能用，而且是你最佳的解决方案，咨询探讨
 - [问题反馈](https://github.com/dopaxio/DopaDroid/issues)
-
 ##### 6、给个star?免费的           
 
 ##### 7、兼容性

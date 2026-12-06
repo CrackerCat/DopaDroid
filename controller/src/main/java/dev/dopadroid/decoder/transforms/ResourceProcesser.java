@@ -73,8 +73,11 @@ public class ResourceProcesser extends Transform {
         }
         androidProject.addIntermediate(AndroidProject.INTERMEDIATE_MANIFESTINFO,manifestInfo);
 
-        String extractNativeLibs = manifestEditor.getAextractNativeLibs();
-        manifestInfo.setUseLegacyPackaging("true".equals(extractNativeLibs));
+        // Parse failure should not abort the rest of decode; skip leftover fields.
+        if (manifestEditor != null) {
+            String extractNativeLibs = manifestEditor.getAextractNativeLibs();
+            manifestInfo.setUseLegacyPackaging("true".equals(extractNativeLibs));
+        }
     }
 
     private void discard(AndroidProject androidProject) {

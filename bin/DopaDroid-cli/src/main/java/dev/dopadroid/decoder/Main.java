@@ -34,6 +34,7 @@ import org.apache.commons.cli.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Properties;
 import java.util.logging.*;
 
 public class Main {
@@ -327,7 +328,27 @@ public class Main {
     }
 
     private static void _version() {
-        System.out.println(APKTOOL_VERSION);
+        System.out.println("DopaDroid " + dopaDroidVersion());
+    }
+
+    /** Product version from the CLI module Gradle `version`, baked into the jar at build time. */
+    private static String dopaDroidVersion() {
+        try (java.io.InputStream in = Main.class.getResourceAsStream("/dopadroid-version.properties")) {
+            if (in != null) {
+                Properties properties = new Properties();
+                properties.load(in);
+                String version = properties.getProperty("version");
+                if (version != null && !version.isEmpty()) {
+                    return version;
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        Package pkg = Main.class.getPackage();
+        if (pkg != null && pkg.getImplementationVersion() != null) {
+            return pkg.getImplementationVersion();
+        }
+        return "unknown";
     }
 
     @SuppressWarnings("static-access")
@@ -567,6 +588,19 @@ public class Main {
         }
     }
 
+    private static void printUsageCommand(String command, String description) {
+        final int width = 56;
+        if (command.length() >= width) {
+            System.out.println("  " + command + "  " + description);
+        } else {
+            StringBuilder padded = new StringBuilder(command);
+            while (padded.length() < width) {
+                padded.append(' ');
+            }
+            System.out.println("  " + padded + description);
+        }
+    }
+
     private static void usage() {
         _Options();
         HelpFormatter formatter = new HelpFormatter();
@@ -575,9 +609,9 @@ public class Main {
         System.out.println("DopaDroid - generate an Android Studio project from an APK");
         System.out.println("");
         System.out.println("Usage:");
-        System.out.println("  java -jar <jar> " + verbosityHelp() + "dd <apk> [-o|--output <dir>]");
-        System.out.println("  java -jar <jar> --version");
-        System.out.println("  java -jar <jar> --advanced");
+        printUsageCommand("java -jar <jar> " + verbosityHelp() + "dd <apk> [-o|--output <dir>]", "Generate an Android Studio project from an APK");
+        printUsageCommand("java -jar <jar> --version", "Print the DopaDroid version");
+        printUsageCommand("java -jar <jar> --advanced", "Show all leftover apktool options");
         System.out.println("");
         formatter.printHelp("java -jar <jar> " + verbosityHelp(), normalOptions);
         System.out.println("");
@@ -590,9 +624,9 @@ public class Main {
             formatter.printHelp("java -jar <jar> " + verbosityHelp() + "empty-framework-dir [options]", emptyFrameworkOptions);
             System.out.println("");
         } else {
-            System.out.println("  d [options] <file_apk>                  apktool unpack (does not generate a project)");
-            System.out.println("  b|build [options] <app_path>            apktool rebuild");
-            System.out.println("  if|install-framework [options] <framework.apk>");
+            printUsageCommand("d [options] <file_apk>", "apktool unpack only, does not generate a project");
+            printUsageCommand("b|build [options] <app_path>", "apktool rebuild");
+            printUsageCommand("if|install-framework [options] <framework.apk>", "Install an apktool framework");
             System.out.println("  Use --advanced to list all legacy apktool options.");
             System.out.println("");
         }

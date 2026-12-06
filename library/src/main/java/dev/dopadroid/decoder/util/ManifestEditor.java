@@ -47,8 +47,18 @@ public class ManifestEditor {
         SAXReader reader = new SAXReader();
         document = reader.read(manifestFile);
         manifestElement = document.getRootElement();
+        if (manifestElement == null) {
+            throw new DocumentException("Missing manifest root in " + manifestFile);
+        }
         applicationElement = manifestElement.element("application");
         usessdk = manifestElement.element("uses-sdk");
+    }
+
+    private static String attributeOrNull(Element element, String name) {
+        if (element == null) {
+            return null;
+        }
+        return element.attributeValue(name);
     }
 
     public Element getManifestElement(){
@@ -87,7 +97,7 @@ public class ManifestEditor {
 
 
     public String getNetConfig(){
-        return applicationElement.attributeValue("networkSecurityConfig");
+        return attributeOrNull(applicationElement, "networkSecurityConfig");
     }
     /**
      *
@@ -95,6 +105,9 @@ public class ManifestEditor {
      * @param elementTo
      */
     public void copyApplicaionElements(Element elementFrom, Element elementTo) {//TODO
+        if (elementFrom == null || elementTo == null) {
+            return;
+        }
         List<Element> elements = elementFrom.elements();
         for (Element element : elements) {
             //排除测试代码
@@ -117,22 +130,22 @@ public class ManifestEditor {
      * @return
      */
     public String getAppName() {
-        return applicationElement.attributeValue("label");
+        return attributeOrNull(applicationElement, "label");
     }
 
     /**
      * @return
      */
     public String getApplicationName() {
-        return applicationElement.attributeValue("name");
+        return attributeOrNull(applicationElement, "name");
     }
 
     public String getAextractNativeLibs() {
-        return applicationElement.attributeValue("extractNativeLibs");
+        return attributeOrNull(applicationElement, "extractNativeLibs");
     }
 
     public String getApplicationDebuggable() {
-        return applicationElement.attributeValue("debuggable");
+        return attributeOrNull(applicationElement, "debuggable");
     }
 
     public List<String> getUsesPermissions(){
@@ -154,8 +167,8 @@ public class ManifestEditor {
     }
 
     public String getLogoFileName(){
-        String logoValue =  applicationElement.attributeValue("icon");
-        if(logoValue.contains("/")){
+        String logoValue = attributeOrNull(applicationElement, "icon");
+        if(logoValue != null && logoValue.contains("/")){
             String logoFileName = logoValue.split("/")[1];
             return logoFileName;
         }
@@ -163,7 +176,7 @@ public class ManifestEditor {
     }
 
     public String getNetworkSecurityConfig() {
-        String networkSecurityConfig = applicationElement.attributeValue("networkSecurityConfig");
+        String networkSecurityConfig = attributeOrNull(applicationElement, "networkSecurityConfig");
         if(networkSecurityConfig==null){
             return null;
         }
@@ -171,6 +184,9 @@ public class ManifestEditor {
     }
 
     public void modNetworkSecurityConfig(String name) {
+        if (applicationElement == null) {
+            return;
+        }
         Attribute isSelfAttr = applicationElement.attribute("networkSecurityConfig");
         if(isSelfAttr!=null){
             isSelfAttr.setValue(String.format("@xml/%s", name));
@@ -185,11 +201,18 @@ public class ManifestEditor {
      * @return
      */
     public Element getLancherActivityElement() {
-        /**
-         */
-        List<Element> activityElements = applicationElement.elements(TAG_ACTIVITY);
-        for (Element activityElement : activityElements) {
-            if (isMainActivityElement(activityElement)) return activityElement;
+        if (applicationElement == null) {
+            return null;
+        }
+        for (Element activityElement : applicationElement.elements(TAG_ACTIVITY)) {
+            if (isMainActivityElement(activityElement)) {
+                return activityElement;
+            }
+        }
+        for (Element aliasElement : applicationElement.elements("activity-alias")) {
+            if (isMainActivityElement(aliasElement)) {
+                return aliasElement;
+            }
         }
         return null;
     }
@@ -231,8 +254,10 @@ public class ManifestEditor {
     }
 
     public List<String> getActivityNames() {
-
         List<String> strings = new ArrayList<>();
+        if (applicationElement == null) {
+            return strings;
+        }
         List<Element> activityElements = applicationElement.elements(TAG_ACTIVITY);
         for (Element activityElement : activityElements) {
             String name = activityElement.attributeValue("name");
@@ -248,10 +273,19 @@ public class ManifestEditor {
         if(activityElement==null){
             return "";
         }
-        //该ACT为入口类
         String name = activityElement.attributeValue("name");
+        if ("activity-alias".equals(activityElement.getName())) {
+            String target = activityElement.attributeValue("targetActivity");
+            if (target != null && !target.isEmpty()) {
+                name = target;
+            }
+        }
+        if (name == null || name.isEmpty()) {
+            return "";
+        }
         if (name.startsWith(".")) {
-            return getPackagenName() + name;
+            String pkg = getPackagenName();
+            return pkg == null ? name : pkg + name;
         }
         return name;
     }
@@ -269,15 +303,15 @@ public class ManifestEditor {
 
     }
     public List<Element> getProviderElements() {
+        if (applicationElement == null) {
+            return new ArrayList<>();
+        }
         return applicationElement.elements(TAG_PROVIDER);
     }
 
     boolean isModelProvider(Element element, String domain){
-
-        if(element.attributeValue("authorities").contains(domain)){
-            return true;
-        }
-        return false;
+        String authorities = element == null ? null : element.attributeValue("authorities");
+        return authorities != null && authorities.contains(domain);
     }
 
     /**
@@ -287,6 +321,9 @@ public class ManifestEditor {
      * @param metaValue
      */
     public void insertMeta(String metaKey, String metaValue) {
+        if (applicationElement == null) {
+            return;
+        }
         if (checkIsExist(applicationElement, "meta-data", metaKey)) {
             throw new RuntimeException();
         }
@@ -296,6 +333,9 @@ public class ManifestEditor {
     }
 
     public void coverMeta(String metaKey, String metaValue) {
+        if (applicationElement == null) {
+            return;
+        }
         if (checkIsExist(applicationElement, "meta-data", metaKey)) {
             modMeta(metaKey,metaValue);
             return;
@@ -306,12 +346,18 @@ public class ManifestEditor {
     }
 
     public void modMeta(String name, String value) {
+        if (applicationElement == null) {
+            return;
+        }
         List<Element> metaDataElements = applicationElement.elements("meta-data");
         for (Element element: metaDataElements) {
             String metaName = element.attributeValue("name");
             System.out.println("metaName------"+metaName);
             if(metaName.equals(name)){
-                element.attribute("value").setValue(value);
+                Attribute valueAttr = element.attribute("value");
+                if (valueAttr != null) {
+                    valueAttr.setValue(value);
+                }
             }
         }
     }
@@ -322,6 +368,9 @@ public class ManifestEditor {
      * @param name
      */
     public void insertUsesPermission(String name) {
+        if (manifestElement == null) {
+            return;
+        }
         if (checkIsExist(manifestElement, "uses-permission", name)) {
             return;
         }
@@ -330,6 +379,9 @@ public class ManifestEditor {
     }
 
     public void insertPermission(String name, String protectLavel) {
+        if (manifestElement == null) {
+            return;
+        }
         if (checkIsExist(manifestElement, "permission", name)) {
             return;
         }
@@ -342,6 +394,9 @@ public class ManifestEditor {
     /**
      */
     public void insertActivity(String name, String screenOrientation, String theme, String configChanges, String process) {
+        if (applicationElement == null) {
+            return;
+        }
 
         if (checkIsExist(applicationElement, TAG_ACTIVITY, name)) {
             throw new RuntimeException();
@@ -351,6 +406,9 @@ public class ManifestEditor {
     }
 
     public void insertMainActivity(String name, String screenOrientation, String theme, String configChanges, String process) {
+        if (applicationElement == null) {
+            return;
+        }
 
         if (checkIsExist(applicationElement, TAG_ACTIVITY, name)) {
             throw new RuntimeException();
@@ -377,6 +435,9 @@ public class ManifestEditor {
      * @param proress
      */
     public void insertActivityVivoWithFilter(String name, String screenOrientation, String theme, String configChanges, String proress) {
+        if (applicationElement == null) {
+            return;
+        }
         if (checkIsExist(applicationElement, TAG_ACTIVITY, name)) {
             return;
         }
@@ -400,6 +461,9 @@ public class ManifestEditor {
      * @param name
      */
     public void insertService(String name, String process, String priority, String exported) {
+        if (applicationElement == null) {
+            return;
+        }
         if (checkIsExist(applicationElement, TAG_SERVICE, name)) {
             return;
         }
@@ -426,6 +490,9 @@ public class ManifestEditor {
      * @param metaResource
      */
     public void insertProvider(String name, String authorities, String exported, String grantUriPermissions, String metaName, String metaResource) {
+        if (applicationElement == null) {
+            return;
+        }
         if (checkIsExist(applicationElement, TAG_PROVIDER, name)) {
             return;
         }
@@ -459,6 +526,9 @@ public class ManifestEditor {
     }
 
     public String getMateValue(String name) {
+        if (applicationElement == null) {
+            return null;
+        }
         List<Element> originalElements = applicationElement.elements("meta-data");
         for (Element originalElement : originalElements) {
             String originalElementName = originalElement.attributeValue("name");
@@ -470,6 +540,9 @@ public class ManifestEditor {
     }
 
     public List<String> getMateNames() {
+        if (applicationElement == null) {
+            return new ArrayList<>();
+        }
         List<Element> originalElements = applicationElement.elements("meta-data");
         List<String> metaNames = new ArrayList<>();
         for (Element originalElement : originalElements) {
@@ -502,6 +575,9 @@ public class ManifestEditor {
      * @param name
      */
     public void modApplication(String name) {
+        if (applicationElement == null) {
+            return;
+        }
         String applicationName = getApplicationName();
         if (null == applicationName) {
             applicationElement.addAttribute("android:name", name);
@@ -530,6 +606,9 @@ public class ManifestEditor {
 //    }
 
     public void extractNativeLibs() {//TODO
+        if (applicationElement == null) {
+            return;
+        }
         // AGP 9 forbids an explicit android:extractNativeLibs in the manifest
         // when packaging.jniLibs.useLegacyPackaging is set in the build script.
         // Drop the attribute regardless of true/false; the Gradle flag decides packaging.
@@ -540,6 +619,9 @@ public class ManifestEditor {
     }
 
     public void modApplicationTheme(String theme) {
+        if (applicationElement == null) {
+            return;
+        }
         Attribute isSelfAttr = applicationElement.attribute("theme");
         if (isSelfAttr == null) {
             applicationElement.addAttribute("android:theme", theme);
@@ -561,13 +643,16 @@ public class ManifestEditor {
      * @param name
      */
     public void modApplicationLabel(String name) {
+        if (applicationElement == null) {
+            return;
+        }
         Attribute isSelfAttr = applicationElement.attribute("label");
         isSelfAttr.setValue(name);
     }
 
     public void modLancherActivityLabel(String name) {
         Element lancherActivityElement = getLancherActivityElement();
-        if(lancherActivityElement==null){
+        if (lancherActivityElement == null) {
             return;
         }
         Attribute isSelfAttr = lancherActivityElement.attribute("label");
@@ -581,12 +666,22 @@ public class ManifestEditor {
 
     public void modLancherActivityScreenOrientation(String screenOrientation) {
         Element lancherActivityElement = getLancherActivityElement();
+        if (lancherActivityElement == null) {
+            return;
+        }
         Attribute isSelfAttr = lancherActivityElement.attribute("screenOrientation");
-        isSelfAttr.setValue(screenOrientation);
+        if (isSelfAttr == null) {
+            lancherActivityElement.addAttribute("android:screenOrientation", screenOrientation);
+        } else {
+            isSelfAttr.setValue(screenOrientation);
+        }
     }
 
     public void modLancherActivityTheme(String theme) {
         Element lancherActivityElement = getLancherActivityElement();
+        if (lancherActivityElement == null) {
+            return;
+        }
         Attribute isSelfAttr = lancherActivityElement.attribute("theme");
         if (isSelfAttr == null) {
             lancherActivityElement.addAttribute("android:theme", theme);
@@ -597,6 +692,9 @@ public class ManifestEditor {
 
     public void modLancherActivityIntent() {
         Element lancherActivityElement = getLancherActivityElement();
+        if (lancherActivityElement == null) {
+            return;
+        }
         List<Element> intentFilters = lancherActivityElement.elements("intent-filter");
         for (Element ele : intentFilters) {
             lancherActivityElement.remove(ele);
