@@ -7,7 +7,7 @@
 
 DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，便于二次开发。生成的工程支持 Java 与 Smali 混编，并提供 native hook API；若原包为 Unity IL2CPP 游戏，还会生成对应的 C++ 脚手架。
 
-This is a recovery of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
+本项目是对此前失踪的超神传奇项目 [FakerAndroid](https://github.com/Efaker/FakerAndroid) 的恢复与增强。
 
 ## 特性
 
