@@ -20,7 +20,7 @@ This is a recovery of the previous missing legendary project([FakerAndroid](http
 - Java(18)
 - Il2cpp游戏ApkC++脚手架生成需要.Net环境支持（[MAC和Linux用户需要自己手动安装](https://dotnet.microsoft.com/download/dotnet/5.0)）
 ### 使用方式
-- 下载[DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases)(2022/03/30/23:53:00)
+- 下载[DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases)
 - cmd命令行 ```cd <DopaDroid.jar平级目录>``` 
 - cmd命令行 ```java -jar DopaDroid.jar dd <apkpath>``` (项目生成路径与apk文件平级) 或 ```java -jar DopaDroid.jar dd <apkpath> -o <outdir>```
 - 例：```java -jar DopaDroid.jar dd D:\apk\test.apk``` 或 ```java -jar DopaDroid.jar dd D:\apk\test.apk -o D:\test```
