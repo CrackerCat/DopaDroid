@@ -1,0 +1,30 @@
+plugins {
+    id 'java-library'
+}
+
+group 'dev.dopadroid'
+version '1.0-SNAPSHOT'
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+configurations.all {
+    // Gradle 6.3 cannot choose between Guava's android/jre variants that
+    // apktool-lib 3.0.3 and modern smali publish. Pin a single -jre artifact.
+    resolutionStrategy.force 'com.google.guava:guava:31.1-jre'
+}
+
+dependencies {
+    // Official Apktool 3.0.3. Exclude its JitPack smali fork (same
+    // com.android.tools.smali packages as Google 3.0.9) and use the decoder's
+    // already-aligned Google smali line instead.
+    api('org.apktool:apktool-lib:3.0.3') {
+        exclude group: 'com.github.iBotPeaches.smali'
+    }
+    api 'com.android.tools.smali:smali-baksmali:3.0.9'
+    api 'com.android.tools.smali:smali:3.0.9'
+
+    testCompile group: 'junit', name: 'junit', version: '4.12'
+}

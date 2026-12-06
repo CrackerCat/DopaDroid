@@ -47,13 +47,11 @@ Java_com_android_boot_App_fakeApp(JNIEnv *env, jobject thiz, jobject application
     /**
      * you can do yor hook work here
      * below  is demo code demo code hook libil2cpp.so
-     */
      //long base = baseImageAddress("libil2cpp.so");
      //LOGE("baseImageAddress : %ld",base);
      //By ida get or ghidra get the method offset
      //Behaviour_get_isActiveAndEnabled =base + offset,HookedBehaviour_get_isActiveAndEnabled = your define method,Behaviour_get_isActiveAndEnabled =  base + offset
      //hookNative((void *) Behaviour_get_isActiveAndEnabled, (void *)HookedBehaviour_get_isActiveAndEnabled ,reinterpret_cast<void **>(&Behaviour_get_isActiveAndEnabled));
-
 }
 extern "C"
 JNIEXPORT void JNICALL
