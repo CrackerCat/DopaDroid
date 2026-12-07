@@ -61,8 +61,11 @@ java -jar DopaDroid.jar dd ./test.apk
 java -jar DopaDroid.jar dd ./test.apk -o ./out
 ```
 未指定 `-o` 时，工程会生成在 APK 的同级目录，目录名由 APK 文件名转换而来。
+
 若原包为 Unity IL2CPP 游戏，生成脚手架还需本机已安装 [.NET](https://dotnet.microsoft.com/download)（macOS 和 Linux 请自行安装）。
+
 然后用 Android Studio 打开生成后的工程根目录。首次同步可能较久。请保留工程中已配置的 `dev.dopadroid.application` 插件，不要自行改成 Android Gradle Plugin。
+
 主命令是 `dd`。JAR 中仍保留 apktool 兼容命令（`d`、`b`、`if` 等），可运行 `java -jar DopaDroid.jar --advanced` 查看全部选项。
 
 ## 二次开发
