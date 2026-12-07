@@ -1,5 +1,6 @@
 # DopaDroid([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
 [English](README.md) · 中文
+
 [![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
 
