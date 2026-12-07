@@ -2,12 +2,14 @@ package dev.dopadroid.decoder.test;
 
 import dev.dopadroid.decoder.api.Transfer;
 import dev.dopadroid.decoder.pipeline.TransformInvocation;
+import org.junit.Test;
 
 import java.util.logging.Logger;
 
-public class Test {
+public class TestApi {
 
-    public static void main(String[] args) {
+    @Test
+    public  void testin() {
         new Transfer("testin/app-release.apk", "testout/", new TransformInvocation() {
             @Override
             public void callBack(String msg) {
