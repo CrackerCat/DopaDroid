@@ -1,4 +1,4 @@
-# DopaDroid
+# DopaDroid([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
 
 English · [中文](CHINESE.md)
 
