@@ -1,7 +1,5 @@
-# DopaDroid
-
+# DopaDroid([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
 [English](README.md) · 中文
-
 [![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
 
@@ -18,8 +16,9 @@ DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，�
 ## 特性
 
 - 生成可用 Android Studio 打开的标准 Gradle 工程
-- 用手写 Java / Kotlin 调用或替换原有类
-- 修改 Smali 后，构建时增量回编译
+- 生成java脚手架以实现smali和java代码混编
+- 写 Java / Kotlin 代码替换原有类
+- 修改 Smali 增量回编译
 - 提供 native hook API（`hookNative`）
 - 针对 Unity IL2CPP 游戏生成 C++ 脚手架
 - 支持将指定包中的类折叠到 asset（`sensitiveOptions`）
@@ -28,12 +27,10 @@ DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，�
 
 | 用途 | 要求 |
 | --- | --- |
-| 运行 DopaDroid | JDK 8 或更高版本，建议 17+ |
-| 打开生成的工程 | 较新的 Android Studio。工程使用 Gradle 9.6，应用源码编译级别为 Java 17，Gradle daemon 默认使用 JDK 25 |
+| 运行 DopaDroid | JDK 17+ |
 | IL2CPP 脚手架 | 需安装 [.NET](https://dotnet.microsoft.com/download)（macOS 和 Linux 请自行安装） |
 
 ## 安装
-
 从 [Releases](https://github.com/dopaxio/DopaDroid/releases) 下载 `DopaDroid.jar`。
 
 查看版本：
@@ -97,7 +94,7 @@ java -jar DopaDroid.jar dd ./test.apk -o ./out
 
 ### 折叠指定包
 
-在 `app/build.gradle.kts` 中启用 `sensitiveOptions`，将指定包中的类折叠到 asset。`collapseToAssetFile` 的文件名必须与 C++ 中 `fakeDex` 的最后一个参数一致，默认是 `dex`。不要折叠 `Application` 及其直接依赖的类。
+在 `app/build.gradle.kts` 中启用 `sensitiveOptions`，将指定包中的类折叠到 asset。`collapseToAssetFile` 的文件名必须与 C++ 中 `loadDex` 的最后一个参数一致，默认是 `dex`。不要折叠 `Application` 及其直接依赖的类。
 
 ```kotlin
 import dev.dopadroid.build.gradle.dsl.sensitiveOptions
