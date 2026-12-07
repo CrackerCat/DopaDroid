@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DopaDroid</title>
+  <meta name="description" content="DopaDroid converts an APK into a standard Android Studio project for secondary development.">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --fg: #e8eaed;
+      --muted: #9aa3af;
+      --card: #171a21;
+      --line: #2a2f3a;
+      --accent: #8ab4ff;
+      --code-bg: #0b0d11;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      background: rgba(15, 17, 21, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .brand { font-weight: 700; letter-spacing: 0.02em; color: var(--fg); text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    nav { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+    nav a, .lang button {
+      color: var(--muted);
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    nav a:hover, .lang button:hover { color: var(--fg); text-decoration: none; }
+    .lang button.active { color: var(--fg); font-weight: 600; }
+    main { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+    .hero h1 { margin: 0 0 0.4rem; font-size: 2.2rem; letter-spacing: -0.03em; }
+    .tagline { color: var(--accent); margin: 0 0 1rem; font-size: 1.15rem; }
+    .lead, .lineage { color: var(--muted); }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0 0; }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #0f1115; border-color: var(--accent); font-weight: 600; }
+    h2 { margin: 2.4rem 0 0.8rem; font-size: 1.35rem; padding-top: 0.4rem; }
+    h3 { margin: 1.4rem 0 0.5rem; font-size: 1.05rem; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    p code, li code, td code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .note { color: var(--muted); }
+    footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">DopaDroid</a>
+    <nav>
+      <a href="https://github.com/dopaxio/DopaDroid/releases">Releases</a>
+      <a href="https://github.com/dopaxio/DopaDroid">GitHub</a>
+      <a href="https://github.com/dopaxio/DopaDroid/issues">Issues</a>
+      <span class="lang">
+        <button type="button" data-lang="zh" class="active">中文</button>
+        ·
+        <button type="button" data-lang="en">English</button>
+      </span>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>DopaDroid</h1>
+      <p class="tagline" data-i18n="tagline"></p>
+      <p class="lead" data-i18n="lead"></p>
+      <p class="lineage" data-i18n="lineage"></p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/dopaxio/DopaDroid/releases" data-i18n="download"></a>
+        <a class="btn" href="https://github.com/dopaxio/DopaDroid" data-i18n="source"></a>
+      </div>
+    </section>
+
+    <h2 data-i18n="featuresTitle"></h2>
+    <ul id="features"></ul>
+
+    <h2 data-i18n="reqTitle"></h2>
+    <table>
+      <thead><tr><th data-i18n="reqUse"></th><th data-i18n="reqNeed"></th></tr></thead>
+      <tbody id="requirements"></tbody>
+    </table>
+
+    <h2 data-i18n="installTitle"></h2>
+    <p data-i18n="installIntro"></p>
+    <p data-i18n="versionLabel"></p>
+    <pre><code>java -jar DopaDroid.jar --version</code></pre>
+    <p data-i18n="usageLabel"></p>
+    <pre><code>java -jar DopaDroid.jar</code></pre>
+
+    <h2 data-i18n="usageTitle"></h2>
+    <p data-i18n="usageIntro"></p>
+    <pre><code>java -jar DopaDroid.jar dd &lt;apk-path&gt;
+java -jar DopaDroid.jar dd &lt;apk-path&gt; -o &lt;output-dir&gt;</code></pre>
+    <p data-i18n="examplesLabel"></p>
+    <pre><code>java -jar DopaDroid.jar dd ./test.apk
+java -jar DopaDroid.jar dd ./test.apk -o ./out</code></pre>
+    <p class="note" data-i18n="usageNotes"></p>
+
+    <h2 data-i18n="devTitle"></h2>
+    <div id="dev"></div>
+
+    <h2 data-i18n="limitTitle"></h2>
+    <ul id="limits"></ul>
+
+    <h2 data-i18n="feedbackTitle"></h2>
+    <p data-i18n="feedback"></p>
+
+    <h2 data-i18n="licenseTitle"></h2>
+    <p data-i18n="license"></p>
+
+    <footer>MIT License · <a href="https://github.com/dopaxio/DopaDroid">dopaxio/DopaDroid</a></footer>
+  </main>
+  <script>
+    const I18N = {
+      zh: {
+        tagline: "在一个 APK 上优雅地写代码。",
+        lead: "DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，便于二次开发。生成的工程支持 Java 与 Smali 混编，并提供 native hook API；若原包为 Unity IL2CPP 游戏，还会生成对应的 C++ 脚手架。",
+        lineage: '本项目是对此前失踪的超神传奇项目 <a href="https://github.com/Efaker/FakerAndroid">FakerAndroid</a> 的恢复与增强。',
+        download: "下载 DopaDroid.jar",
+        source: "查看源码",
+        featuresTitle: "特性",
+        features: [
+          "生成可用 Android Studio 打开的标准 Gradle 工程",
+          "用手写 Java / Kotlin 调用或替换原有类",
+          "修改 Smali 后，构建时增量回编译",
+          "提供 native hook API（<code>hookNative</code>）",
+          "针对 Unity IL2CPP 游戏生成 C++ 脚手架",
+          "支持将指定包中的类折叠到 asset（<code>sensitiveOptions</code>）"
+        ],
+        reqTitle: "环境要求",
+        reqUse: "用途",
+        reqNeed: "要求",
+        reqs: [
+          ["运行 DopaDroid", "JDK 8 或更高版本，建议 17+"],
+          ["打开生成的工程", "较新的 Android Studio。工程使用 Gradle 9.6，应用源码编译级别为 Java 17，Gradle daemon 默认使用 JDK 25"],
+          ["IL2CPP 脚手架", '需安装 <a href="https://dotnet.microsoft.com/download">.NET</a>（macOS 和 Linux 请自行安装）']
+        ],
+        installTitle: "安装",
+        installIntro: '从 <a href="https://github.com/dopaxio/DopaDroid/releases">Releases</a> 下载 <code>DopaDroid.jar</code>。',
+        versionLabel: "查看版本：",
+        usageLabel: "查看使用方式：",
+        usageTitle: "用法",
+        usageIntro: "将 APK 转换为 Android Studio 工程：",
+        examplesLabel: "示例：",
+        usageNotes: "未指定 <code>-o</code> 时，工程会生成在 APK 的同级目录，目录名由 APK 文件名转换而来。若原包为 Unity IL2CPP 游戏，生成脚手架还需本机已安装 <a href=\"https://dotnet.microsoft.com/download\">.NET</a>（macOS 和 Linux 请自行安装）。然后用 Android Studio 打开生成后的工程根目录。首次同步可能较久。请保留工程中已配置的 <code>dev.dopadroid.application</code> 插件，不要自行改成 Android Gradle Plugin。主命令是 <code>dd</code>。JAR 中仍保留 apktool 兼容命令（<code>d</code>、<code>b</code>、<code>if</code> 等），可运行 <code>java -jar DopaDroid.jar --advanced</code> 查看全部选项。",
+        devTitle: "二次开发",
+        dev: [
+          ["开发新的代码", "你可以在生成的项目上按正常的 Android 开发方式对项目进行开发，且正常支持新第三方库的引用。"],
+          ["调用原有类", "项目完成首次成功构建后会生成 Java scaffolding 的 jar 包依赖。在 <code>app/src/main/java</code> 中编写 Java 代码，借助 Java scaffolding 调用原有类。"],
+          ["替换原有类", "在 <code>app/src/main/java</code> 中编写与原类包名、类名相同的 Java / Kotlin 源文件。"],
+          ["修改 Smali", "可在工程中直接修改 Smali。构建时会做增量回编译；修改后 Java scaffolding 会同步。"],
+          ["Native hook", "在 JNI 中使用 <code>hookNative</code> API hook <code>.so</code> 中的函数。"],
+          ["IL2CPP 游戏", "若原包为 Unity IL2CPP 游戏，可结合生成的 <code>Il2cpp-Scaffolding</code> 使用 <code>hookNative</code> 对 IL2CPP 中的函数进行 hook 替换。"],
+          ["折叠指定包", "在 <code>app/build.gradle.kts</code> 中启用 <code>sensitiveOptions</code>，将指定包中的类折叠到 asset。<code>collapseToAssetFile</code> 的文件名必须与 C++ 中 <code>fakeDex</code> 的最后一个参数一致，默认是 <code>dex</code>。不要折叠 <code>Application</code> 及其直接依赖的类。"]
+        ],
+        sensitive: `import dev.dopadroid.build.gradle.dsl.sensitiveOptions
+
+android {
+    // ...
+    sensitiveOptions {
+        collapseToAssetFile("dex")
+        collapsePackage("com.example.sdk")
+    }
+}`,
+        limitTitle: "限制",
+        limits: [
+          "部分经过资源混淆的 APK，<code>res</code> 或 <code>AndroidManifest.xml</code> 可能无法直接编译，需要根据编译错误自行修正",
+          "加固或尚无法直接解码的 APK，需要先处于可解码状态",
+          "含完整性校验的应用，工程运行后可能还需要按实际情况处理",
+          "部分大型或特殊资源结构的 APK，资源解码可能不完整",
+          "如遇内存不足，可在 Android Studio 的 Help → Change Memory Settings 中提高内存，或调大工程 <code>gradle.properties</code> 里的 <code>org.gradle.jvmargs</code>"
+        ],
+        feedbackTitle: "反馈",
+        feedback: '遇到问题请到 <a href="https://github.com/dopaxio/DopaDroid/issues">Issues</a> 提交。',
+        licenseTitle: "许可证",
+        license: '本项目采用 <a href="https://github.com/dopaxio/DopaDroid/blob/main/LICENSE">MIT License</a>。'
+      },
+      en: {
+        tagline: "Write code on an APK, elegantly.",
+        lead: "DopaDroid converts an APK into a standard Android Studio project for secondary development. The generated project supports mixed Java and Smali, and provides a native hook API. For Unity IL2CPP games, it also generates matching C++ scaffolding.",
+        lineage: 'This is a recovery and enhancement of the previous missing legendary project (<a href="https://github.com/Efaker/FakerAndroid">FakerAndroid</a>).',
+        download: "Download DopaDroid.jar",
+        source: "View source",
+        featuresTitle: "Features",
+        features: [
+          "Generates a standard Gradle project that opens in Android Studio",
+          "Call or replace original classes with handwritten Java / Kotlin",
+          "Incrementally recompiles Smali changes during the build",
+          "Provides a native hook API (<code>hookNative</code>)",
+          "Generates C++ scaffolding for Unity IL2CPP games",
+          "Can collapse classes from selected packages into an asset (<code>sensitiveOptions</code>)"
+        ],
+        reqTitle: "Requirements",
+        reqUse: "Purpose",
+        reqNeed: "Requirement",
+        reqs: [
+          ["Run DopaDroid", "JDK 8 or later, 17+ recommended"],
+          ["Open the generated project", "A recent Android Studio. The project uses Gradle 9.6, compiles app sources as Java 17, and the Gradle daemon defaults to JDK 25"],
+          ["IL2CPP scaffolding", 'A local <a href="https://dotnet.microsoft.com/download">.NET</a> install is required (macOS and Linux users need to install this themselves)']
+        ],
+        installTitle: "Install",
+        installIntro: 'Download <code>DopaDroid.jar</code> from <a href="https://github.com/dopaxio/DopaDroid/releases">Releases</a>.',
+        versionLabel: "Print the version:",
+        usageLabel: "Print usage:",
+        usageTitle: "Usage",
+        usageIntro: "Convert an APK into an Android Studio project:",
+        examplesLabel: "Examples:",
+        usageNotes: "If <code>-o</code> is omitted, the project is created next to the APK. The directory name is derived from the APK file name. For Unity IL2CPP games, generating scaffolding also requires a local <a href=\"https://dotnet.microsoft.com/download\">.NET</a> install (macOS and Linux users need to install this themselves). Then open the generated project root in Android Studio. The first sync may take a while. Keep the <code>dev.dopadroid.application</code> plugin already configured in the project; do not replace it with the Android Gradle Plugin. The main command is <code>dd</code>. The JAR still includes leftover apktool-compatible commands (<code>d</code>, <code>b</code>, <code>if</code>, and others). Run <code>java -jar DopaDroid.jar --advanced</code> to list all options.",
+        devTitle: "Secondary development",
+        dev: [
+          ["Add new code", "You can develop on the generated project the same way you would on a normal Android project, including adding new third-party libraries."],
+          ["Call original classes", "After the first successful build, a Java scaffolding JAR is generated as a dependency. Write Java code in <code>app/src/main/java</code> and use that scaffolding to call original classes."],
+          ["Replace original classes", "In <code>app/src/main/java</code>, add Java / Kotlin sources with the same package name and class name as the original class."],
+          ["Modify Smali", "You can edit Smali directly in the project. The build incrementally recompiles the changes, and the Java scaffolding is updated afterward."],
+          ["Native hook", "Use the <code>hookNative</code> API from JNI to hook functions in <code>.so</code> libraries."],
+          ["IL2CPP games", "If the original APK is a Unity IL2CPP game, use the generated <code>Il2cpp-Scaffolding</code> with <code>hookNative</code> to hook or replace IL2CPP functions."],
+          ["Collapse selected packages", "Enable <code>sensitiveOptions</code> in <code>app/build.gradle.kts</code> to collapse classes from selected packages into an asset. The file name passed to <code>collapseToAssetFile</code> must match the last argument of <code>fakeDex</code> in C++; the default is <code>dex</code>. Do not collapse <code>Application</code> or classes it depends on directly."]
+        ],
+        sensitive: `import dev.dopadroid.build.gradle.dsl.sensitiveOptions
+
+android {
+    // ...
+    sensitiveOptions {
+        collapseToAssetFile("dex")
+        collapsePackage("com.example.sdk")
+    }
+}`,
+        limitTitle: "Limitations",
+        limits: [
+          "Some resource-obfuscated APKs may not compile <code>res</code> or <code>AndroidManifest.xml</code> as-is; fix them from the compiler errors",
+          "Packed or otherwise not-yet-decodable APKs need to be in a decodable state first",
+          "Apps with integrity checks may still need extra handling after the project runs",
+          "Resource decoding can be incomplete for some large or unusual resource layouts",
+          "If you run out of memory, raise it in Android Studio under Help → Change Memory Settings, or increase <code>org.gradle.jvmargs</code> in the project's <code>gradle.properties</code>"
+        ],
+        feedbackTitle: "Feedback",
+        feedback: 'Please file issues at <a href="https://github.com/dopaxio/DopaDroid/issues">Issues</a>.',
+        licenseTitle: "License",
+        license: 'This project is licensed under the <a href="https://github.com/dopaxio/DopaDroid/blob/main/LICENSE">MIT License</a>.'
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const saved = localStorage.getItem("lang");
+    const requested = params.get("lang") || saved;
+    const current = requested === "en" || requested === "zh"
+      ? requested
+      : ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+
+    function setLang(next) {
+      const t = I18N[next];
+      document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.innerHTML = t[el.dataset.i18n] || "";
+      });
+      document.getElementById("features").innerHTML = t.features.map((x) => `<li>${x}</li>`).join("");
+      document.getElementById("requirements").innerHTML = t.reqs.map(([u, n]) => `<tr><td>${u}</td><td>${n}</td></tr>`).join("");
+      document.getElementById("limits").innerHTML = t.limits.map((x) => `<li>${x}</li>`).join("");
+      const dev = t.dev.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join("") +
+        `<pre><code>${t.sensitive.replace(/</g, "&lt;")}</code></pre>`;
+      document.getElementById("dev").innerHTML = dev;
+      document.querySelectorAll(".lang button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === next);
+      });
+      localStorage.setItem("lang", next);
+      const url = new URL(location.href);
+      url.searchParams.set("lang", next);
+      history.replaceState(null, "", url);
+    }
+
+    document.querySelectorAll(".lang button").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+    setLang(current);
+  </script>
+</body>
+</html>
