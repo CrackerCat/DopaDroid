@@ -14,6 +14,7 @@ This is a recovery and enhancement of the previous missing legendary project([Fa
 ## Features
 
 - Generates a standard Gradle project that opens in Android Studio
+- Generate Java scaffolding so you can mix Java and Smali.
 - Call or replace original classes with handwritten Java / Kotlin
 - Incrementally recompiles Smali changes during the build
 - Provides a native hook API (`hookNative`)
@@ -24,8 +25,7 @@ This is a recovery and enhancement of the previous missing legendary project([Fa
 
 | Purpose | Requirement |
 | --- | --- |
-| Run DopaDroid | JDK 8 or later, 17+ recommended |
-| Open the generated project | A recent Android Studio. The project uses Gradle 9.6, compiles app sources as Java 17, and the Gradle daemon defaults to JDK 25 |
+| Run DopaDroid | JDK 17 |
 | IL2CPP scaffolding | A local [.NET](https://dotnet.microsoft.com/download) install is required (macOS and Linux users need to install this themselves) |
 
 ## Install
