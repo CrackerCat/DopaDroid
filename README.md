@@ -9,6 +9,8 @@ Write code on an APK, elegantly.
 
 DopaDroid converts an APK into a standard Android Studio project for secondary development. The generated project supports mixed Java and Smali, and provides a native hook API. For Unity IL2CPP games, it also generates matching C++ scaffolding.
 
+This is not an AI project. It is a low-level toolchain that agents can call.
+
 This is a recovery and enhancement of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
 
 ## Features
