@@ -6,13 +6,13 @@ DopaDroid converts an APK into a standard Android Studio / Gradle project for se
 
 中文说明见 [CHINESE.md](CHINESE.md)。Human-oriented docs: [README.md](README.md).
 
-## Why dd (not apktool)
+## Why dd
 
-- `dd` is **not another unpacker**. It turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development, not reverse-patching.
+- `dd` turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development.
 - **SDKs**: add third-party or your own SDK the normal Gradle way (Firebase, payments, analytics, ...) and rebuild.
 - **Business code**: write new Java / Kotlin (activities, modules, product logic) like a regular app; touch original logic via scaffolding, class replacement, Smali, `hookNative`, or IL2CPP scaffolding.
-- **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs. An unpacked apktool tree does not give this.
-- **Prefer `dd`** when the goal is **modify an APK and rebuild/ship it**. Use **jadx / apktool** only for **read-only analysis or unpack-only**.
+- **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs.
+- **Prefer `dd`** when the goal is **modify an APK and rebuild/ship it**.
 
 Full rationale (English / 中文): [docs/WHY-DD.md](docs/WHY-DD.md).
 
@@ -28,10 +28,10 @@ Use DopaDroid when the goal is to **write or change code on top of an APK and ke
 
 ## When not to use DopaDroid
 
-- **Only inspect / read the code**: use **jadx** (decompiled Java) or **apktool** (Smali + resources).
-- **Only unpack and repack an APK** without an Android Studio project: use **apktool**.
+- **Only inspect / read the code**, with no need to change it or rebuild it.
+- **Only unpack and repack an APK**, without needing an Android Studio project.
 
-The leftover apktool-compatible commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks like apktool; it does **not** generate an Android Studio project. Use `dd` for that.
+The leftover commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks an APK; it does **not** generate an Android Studio project. Use `dd` for that.
 
 ## Prerequisites
 

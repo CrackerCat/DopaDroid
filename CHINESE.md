@@ -15,7 +15,7 @@ DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，�
 - 直接将Apk文件转换为可以进行二次开发的Android项目的工具,支持so hook,对于il2cpp的游戏apk直接生成il2cpp c++脚手架
 - 将痛苦的逆向环境，转化为舒服的开发环境，告别汇编，告别二进制，还有啥好说的~~
 
-为什么需要 `dd` 而不是 apktool（接 SDK、写业务代码、调试、agent 效率）：见 [为什么需要 dd](docs/WHY-DD.md)（中文在同文档「中文」一节）。
+为什么需要 `dd`（接 SDK、写业务代码、调试、agent 效率）：见 [为什么需要 dd](docs/WHY-DD.md)（中文在同文档「中文」一节）。
 
 ## 特性
 

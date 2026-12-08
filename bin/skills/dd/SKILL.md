@@ -9,13 +9,13 @@ Turn an APK into a Gradle / Android Studio project for secondary development wit
 
 Load this skill and follow it end-to-end. Prefer the project's own `AGENTS.md` after generation for secondary-dev details.
 
-## Why dd (not apktool)
+## Why dd
 
-- `dd` is **not another unpacker**. It turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development, not reverse-patching.
+- `dd` turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development.
 - **SDKs**: add third-party or your own SDK the normal Gradle way (Firebase, payments, analytics, ...) and rebuild.
 - **Business code**: write new Java / Kotlin (activities, modules, product logic) like a regular app; touch original logic via scaffolding, class replacement, Smali, `hookNative`, or IL2CPP scaffolding (see the generated `AGENTS.md`).
-- **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs. An unpacked apktool tree does not give this.
-- **Prefer `dd`** when the goal is **modify an APK and rebuild/ship it**. Use **jadx / apktool** only for **read-only analysis or unpack-only**.
+- **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs.
+- **Prefer `dd`** when the goal is **modify an APK and rebuild/ship it**.
 - Full rationale: `docs/WHY-DD.md` in the [DopaDroid repo](https://github.com/dopaxio/DopaDroid) (only present in a checkout of that repo; the bullets above are self-contained).
 
 ## When to use
@@ -25,9 +25,9 @@ Load this skill and follow it end-to-end. Prefer the project's own `AGENTS.md` a
 
 ## When NOT to use
 
-- Only **read / inspect** code → use **jadx** or **apktool**
-- Only **unpack / repack** an APK without an AS project → use **apktool**
-- Do **not** use leftover jar commands `d` / `b` / `if` for the main flow; those are apktool-compatible leftovers. The project command is **`dd`**.
+- Only **read / inspect** code, with no need to change it or rebuild it
+- Only **unpack / repack** an APK, without needing an Android Studio project
+- Do **not** use leftover jar commands `d` / `b` / `if` for the main flow. The project command is **`dd`**.
 
 ## Prerequisites
 
