@@ -11,7 +11,6 @@ DopaDroid converts an APK into a standard Android Studio project for secondary d
 
 This is not an AI project. It is a low-level toolchain that agents can call.
 
-This is a recovery and enhancement of the previous missing legendary project([FakerAndroid](https://github.com/Efaker/FakerAndroid)).
 
 ## Features
 

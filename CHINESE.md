@@ -8,7 +8,6 @@ DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，�
 
 这不是一个 AI 项目，而是可被 Agent 调用的底层工具链。
 
-本项目是对此前失踪的超神传奇项目 [FakerAndroid](https://github.com/Efaker/FakerAndroid) 的恢复与增强。
 
 ## 简介
 
