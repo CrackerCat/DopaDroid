@@ -1,0 +1,10 @@
+{
+  "name": "dopadroid",
+  "owner": "dopaxio",
+  "plugins": [
+    {
+      "name": "dd",
+      "source": "plugins/dd"
+    }
+  ]
+}

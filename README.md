@@ -126,3 +126,9 @@ Please file issues at [Issues](https://github.com/dopaxio/DopaDroid/issues).
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+## For AI agents
+
+Agent-oriented instructions live in [AGENTS.md](AGENTS.md).
+
+The `dd` skill is a published product, shipped next to the CLI in [`bin/skills/dd/`](bin/skills/dd/). Copy it into your own project's or user's skills directory (Cursor `.cursor/skills/dd/`, Codex `.agents/skills/dd/`, Claude `.claude/skills/dd/`). The Cursor plugin package is [`bin/cursor-plugin/`](bin/cursor-plugin/). Details: [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md).

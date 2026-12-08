@@ -128,3 +128,9 @@ android {
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)。
+
+## 给 AI agent
+
+面向 agent 的说明见 [AGENTS.md](AGENTS.md)。
+
+`dd` skill 是发布产物，和 CLI 并排放在 [`bin/skills/dd/`](bin/skills/dd/)。请把它拷贝到你自己工程或用户目录的 skills 下（Cursor `.cursor/skills/dd/`、Codex `.agents/skills/dd/`、Claude `.claude/skills/dd/`）。Cursor 插件包在 [`bin/cursor-plugin/`](bin/cursor-plugin/)。详见 [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md)。
