@@ -114,6 +114,7 @@ public class Main {
     }
 
     private static void cmdFakeProject(CommandLine cli) {
+        boolean json = cli.hasOption("json");
         String apkName = null;
         java.util.List<String> args = cli.getArgList();
         for (int i = 0; i < args.size(); i++) {
@@ -125,7 +126,10 @@ public class Main {
             }
         }
         if (apkName == null || apkName.isEmpty()) {
-            System.err.println("Missing APK path. Usage: java -jar <jar> dd <apk> [-o|--output <dir>]");
+            System.err.println("Missing APK path. Usage: java -jar <jar> dd <apk> [-o|--output <dir>] [--json]");
+            if (json) {
+                printDdJson(false, null, null, false, "missing APK path");
+            }
             System.exit(1);
             return;
         }
@@ -143,15 +147,118 @@ public class Main {
         if (cli.hasOption("p") || cli.hasOption("frame-path")) {
             frameworkPath = cli.getOptionValue("p");
         }
-        boolean ok = new Transfer(apkName, outDir, new TransformInvocation() {
-            @Override
-            public void callBack(String msg) {
-                Logger.getLogger(Transfer.class.getName()).info(msg);
-            }
-        }, frameworkPath).translate();
+        final File projectDir = new File(outDir).getAbsoluteFile();
+        final java.util.List<String> failures = new java.util.ArrayList<>();
+        boolean ok;
+        try {
+            ok = new Transfer(apkName, outDir, new TransformInvocation() {
+                @Override
+                public void callBack(String msg) {
+                    if (msg != null) {
+                        failures.add(msg);
+                    }
+                    Logger.getLogger(Transfer.class.getName()).info(msg);
+                }
+            }, frameworkPath).translate();
+        } catch (RuntimeException | Error e) {
+            e.printStackTrace();
+            ok = false;
+            failures.add(e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""));
+        }
+
+        String reason = null;
         if (!ok) {
+            reason = failures.isEmpty() ? "generation failed; see the log above" : failures.get(failures.size() - 1).trim();
+        } else {
+            // A project is only usable if the Gradle root and the decoded manifest exist.
+            File settings = new File(projectDir, "settings.gradle.kts");
+            File manifest = new File(projectDir, "app/src/main/AndroidManifest.xml");
+            if (!settings.isFile()) {
+                reason = "missing " + settings.getAbsolutePath();
+            } else if (!manifest.isFile()) {
+                reason = "missing " + manifest.getAbsolutePath();
+            }
+        }
+        boolean success = ok && reason == null;
+        String projectPath = absolutePath(projectDir);
+        String apkPath = absolutePath(new File(apkName));
+
+        if (success) {
+            System.out.println("Generated project: " + projectPath);
+            System.out.println("Open this directory in Android Studio. Keep the dev.dopadroid.application plugin; see AGENTS.md in the project.");
+        } else {
+            System.err.println("DopaDroid: failed to generate project: " + reason);
+        }
+        if (json) {
+            printDdJson(success, apkPath, projectPath, success && hasIl2cppScaffolding(projectDir), reason);
+        }
+        if (!success) {
             System.exit(1);
         }
+    }
+
+    private static String absolutePath(File file) {
+        try {
+            return file.getCanonicalPath();
+        } catch (IOException e) {
+            return file.getAbsolutePath();
+        }
+    }
+
+    private static boolean hasIl2cppScaffolding(File projectDir) {
+        File cpp = new File(projectDir, "app/src/main/cpp");
+        String[] names = new String[]{"Il2cpp-Scaffolding", "Il2cpp-Scaffolding-ARM", "Il2cpp-Scaffolding-ARM64",
+                "Il2cpp-Scaffolding-x86", "Il2cpp-Scaffolding-x64"};
+        for (String name : names) {
+            if (new File(cpp, name).isDirectory()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Prints one JSON line summarizing a dd run (for agents and scripts). */
+    private static void printDdJson(boolean ok, String apk, String output, boolean il2cpp, String error) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\"ok\":").append(ok);
+        sb.append(",\"command\":\"dd\"");
+        sb.append(",\"version\":").append(jsonString(dopaDroidVersion()));
+        if (apk != null) {
+            sb.append(",\"apk\":").append(jsonString(apk));
+        }
+        if (output != null) {
+            sb.append(",\"output\":").append(jsonString(output));
+        }
+        if (ok) {
+            sb.append(",\"il2cppScaffolding\":").append(il2cpp);
+        } else {
+            sb.append(",\"error\":").append(jsonString(error != null ? error : "unknown error"));
+        }
+        sb.append('}');
+        System.out.println(sb);
+        System.out.flush();
+    }
+
+    private static String jsonString(String value) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        sb.append('"');
+        return sb.toString();
     }
 
     private static final String APKTOOL_VERSION = "3.0.3";
@@ -511,6 +618,11 @@ public class Main {
                 .longOpt("verbose")
                 .build();
 
+        Option jsonOption = Option.builder()
+                .longOpt("json")
+                .desc("dd: print a one-line JSON summary (ok, output project path) as the last stdout line")
+                .build();
+
         // check for advance mode
         if (isAdvanceMode()) {
             DecodeOptions.addOption(noDbgOption);
@@ -532,6 +644,7 @@ public class Main {
         // add global options
         normalOptions.addOption(versionOption);
         normalOptions.addOption(advanceOption);
+        normalOptions.addOption(jsonOption);
 
         // add basic decode options
         DecodeOptions.addOption(frameTagOption);
@@ -579,6 +692,7 @@ public class Main {
         allOptions.addOption(originalOption);
         allOptions.addOption(verboseOption);
         allOptions.addOption(quietOption);
+        allOptions.addOption(jsonOption);
         allOptions.addOption(aapt2Option);
         allOptions.addOption(noCrunchOption);
         allOptions.addOption(onlyMainClassesOption);
@@ -613,7 +727,7 @@ public class Main {
         System.out.println("DopaDroid - generate an Android Studio project from an APK");
         System.out.println("");
         System.out.println("Usage:");
-        printUsageCommand("java -jar <jar> " + verbosityHelp() + "dd <apk> [-o|--output <dir>]", "Generate an Android Studio project from an APK");
+        printUsageCommand("java -jar <jar> " + verbosityHelp() + "dd <apk> [-o|--output <dir>] [--json]", "Generate an Android Studio project from an APK");
         printUsageCommand("java -jar <jar> --version", "Print the DopaDroid version");
         printUsageCommand("java -jar <jar> --advanced", "Show all leftover apktool options");
         System.out.println("");
