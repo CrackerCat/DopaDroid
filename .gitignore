@@ -25,3 +25,10 @@
 /controller/test-samples-out/
 .sandbox
 /todo.txt
+
+# Local release staging, secrets, VPN helpers (do not commit)
+.release-upload/
+
+# Nested IDE workspace under test trees
+**/.idea/workspace.xml
+DopaDroidTest/
