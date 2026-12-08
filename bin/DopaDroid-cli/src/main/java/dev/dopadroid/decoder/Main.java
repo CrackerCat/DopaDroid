@@ -139,12 +139,16 @@ public class Main {
             File projectFile = new File(parent != null ? parent : new File("."), ChineseUtils.toPinyin(originalFile.getName().replace(".apk",""), PinyinFormat.TONELESS_PINYIN_FORMAT).replace(" ","-"));
             outDir = projectFile.getAbsolutePath();
         }
+        String frameworkPath = null;
+        if (cli.hasOption("p") || cli.hasOption("frame-path")) {
+            frameworkPath = cli.getOptionValue("p");
+        }
         boolean ok = new Transfer(apkName, outDir, new TransformInvocation() {
             @Override
             public void callBack(String msg) {
                 Logger.getLogger(Transfer.class.getName()).info(msg);
             }
-        }).translate();
+        }, frameworkPath).translate();
         if (!ok) {
             System.exit(1);
         }

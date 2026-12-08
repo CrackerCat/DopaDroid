@@ -29,7 +29,7 @@ public class ResourceProcesser extends Transform {
             FileUtils.deleteDir(out);
         }
         out.mkdirs();
-        Resources.decode(apk.getApkFile(),out);
+        Resources.decode(apk.getApkFile(), out, frameworkPath);
         project(androidProject);
         discard(androidProject);
         meta(androidProject);
@@ -39,8 +39,15 @@ public class ResourceProcesser extends Transform {
         return true;
     }
 
+    private final String frameworkPath;
+
     public ResourceProcesser(Apk apk, AndroidProject androidProject) {
+        this(apk, androidProject, null);
+    }
+
+    public ResourceProcesser(Apk apk, AndroidProject androidProject, String frameworkPath) {
         super(apk, androidProject);
+        this.frameworkPath = frameworkPath;
     }
 
     private void meta(AndroidProject androidProject) {
@@ -406,8 +413,10 @@ public class ResourceProcesser extends Transform {
     //TODO  fix color ～～～
     private static final Pattern PALETTE_NAME = Pattern.compile(
             "^m3_ref_palette_dynamic_(neutral_variant|neutral|primary|secondary|tertiary)(\\d+)$");
+    private static final Pattern SYS_DYNAMIC_NAME = Pattern.compile(
+            "^m3_sys_color_dynamic_(?:(light|dark)_)?(.+)$");
     private static final Pattern COLOR_TAG = Pattern.compile(
-            "(<color\\s+name=\")(m3_ref_palette_dynamic_[^\"]+)(\">)(@\\*?android:color/)([^<\\s]+)(</color>)");
+            "(<color\\s+name=\")((?:m3_ref_palette_dynamic_|m3_sys_color_dynamic_)[^\"]+)(\">)(@\\*?android:color/)([^<\\s]+)(</color>)");
     private static final Pattern PALETTE_FILE = Pattern.compile(
             "m3_ref_palette_dynamic_(neutral_variant|neutral|primary|secondary|tertiary)\\d+\\.xml");
     private static final Pattern ITEM_COLOR = Pattern.compile(
@@ -453,6 +462,9 @@ public class ResourceProcesser extends Transform {
                 String name = matcher.group(2);
                 String current = matcher.group(5);
                 String mapped = mapSystemColor(name);
+                if (mapped == null) {
+                    mapped = mapSysDynamicColor(name);
+                }
                 if (mapped != null && !current.startsWith("system_")) {
                     matcher.appendReplacement(sb, Matcher.quoteReplacement(
                             matcher.group(1) + name + matcher.group(3) + mapped + matcher.group(6)));
@@ -517,6 +529,33 @@ public class ResourceProcesser extends Transform {
             default:
                 return null;
         }
+    }
+
+    /**
+     * Map Material {@code m3_sys_color_dynamic_*} names to public
+     * {@code @android:color/system_*} roles (API 34+ naming), used when a wrong
+     * framework decoded them to private names such as {@code car_*}.
+     *
+     * <p>Rules match Material Components values-v34 tokens:
+     * light/dark roles become {@code system_<role>_<theme>}; inverse roles flip
+     * the theme; theme-less fixed roles become {@code system_<role>}.
+     */
+    private static String mapSysDynamicColor(String colorName) {
+        Matcher matcher = SYS_DYNAMIC_NAME.matcher(colorName);
+        if (!matcher.matches()) {
+            return null;
+        }
+        String theme = matcher.group(1);
+        String role = matcher.group(2);
+        if (theme != null && role.startsWith("inverse_")) {
+            String base = role.substring("inverse_".length());
+            String flipped = "light".equals(theme) ? "dark" : "light";
+            return "@android:color/system_" + base + "_" + flipped;
+        }
+        if (theme != null) {
+            return "@android:color/system_" + role + "_" + theme;
+        }
+        return "@android:color/system_" + role;
     }
 
     private static String mapSystemColor(String paletteName) {
