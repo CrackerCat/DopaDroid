@@ -3,6 +3,7 @@
 
 [![Release](https://img.shields.io/badge/release-v1.0.11-blue)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![X](https://img.shields.io/badge/X-%40tensorstaff-black)](https://x.com/tensorstaff)
 
 DopaDroid 可将 APK 转换为**标准的 AGP（Android Gradle Plugin）/ Gradle 工程**，可用 Android Studio 按常规方式打开和使用，便于二次开发。生成的工程支持 Java 与 Smali 混编，并提供 native hook API；若原包为 Unity IL2CPP 游戏，还会生成对应的 C++ 脚手架。
 
