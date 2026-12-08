@@ -1,8 +1,8 @@
 # DopaDroid([DopaDroid.jar](https://github.com/dopaxio/DopaDroid/releases))
 [English](README.md) · 中文
 
-[![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
-[![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v1.0.11-blue)](https://github.com/dopaxio/DopaDroid/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 DopaDroid 可将 APK 转换为可在 Android Studio 中打开的标准工程，便于二次开发。生成的工程支持 Java 与 Smali 混编，并提供 native hook API；若原包为 Unity IL2CPP 游戏，还会生成对应的 C++ 脚手架。
 

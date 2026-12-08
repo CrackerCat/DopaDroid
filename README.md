@@ -2,8 +2,8 @@
 
 English · [中文](CHINESE.md)
 
-[![Release](https://img.shields.io/github/v/release/dopaxio/DopaDroid)](https://github.com/dopaxio/DopaDroid/releases)
-[![License: MIT](https://img.shields.io/github/license/dopaxio/DopaDroid)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v1.0.11-blue)](https://github.com/dopaxio/DopaDroid/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Write code on an APK, elegantly.
 
