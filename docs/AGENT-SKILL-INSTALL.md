@@ -2,7 +2,7 @@
 
 Why `dd` exists and when an agent should choose it: [WHY-DD.md](WHY-DD.md).
 
-The `dd` skill is a **published product** of DopaDroid, next to the CLI. It teaches an agent how to convert an APK into an Android Studio project for secondary development with the DopaDroid `dd` CLI. It is **not** for developing this DopaDroid source repository, and cloning or opening this repository does **not** install it into any agent.
+The `dd` skill is a **published product** of DopaDroid, next to the CLI. It teaches an agent how to convert an APK into a standard AGP/Gradle project (usable in Android Studio) for secondary development with the DopaDroid `dd` CLI. It is **not** for developing this DopaDroid source repository, and cloning or opening this repository does **not** install it into any agent.
 
 ## Where it lives in this repository
 

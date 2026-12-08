@@ -2,13 +2,13 @@
 
 Instructions for AI agents and scripts that call DopaDroid.
 
-DopaDroid converts an APK into a standard Android Studio / Gradle project for secondary development. The generated project supports mixed Java and Smali and provides a native hook API. For Unity IL2CPP games it also generates C++ scaffolding. DopaDroid is a low-level toolchain that agents can call; it is not an AI project.
+DopaDroid converts an APK into a **standard AGP (Android Gradle Plugin) / Gradle project** for secondary development. You can open and use it in Android Studio the normal way. The generated project supports mixed Java and Smali and provides a native hook API. For Unity IL2CPP games it also generates C++ scaffolding. DopaDroid is a low-level toolchain that agents can call; it is not an AI project.
 
 中文说明见 [CHINESE.md](CHINESE.md)。Human-oriented docs: [README.md](README.md).
 
 ## Why dd
 
-- `dd` turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development.
+- `dd` turns an APK into a **standard AGP / Gradle project**, so Android Studio can use it the normal way and secondary development is normal app development.
 - **SDKs**: add third-party or your own SDK the normal Gradle way (Firebase, payments, analytics, ...) and rebuild.
 - **Business code**: write new Java / Kotlin (activities, modules, product logic) like a regular app; touch original logic via scaffolding, class replacement, Smali, `hookNative`, or IL2CPP scaffolding.
 - **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs.
@@ -18,7 +18,7 @@ Full rationale (English / 中文): [docs/WHY-DD.md](docs/WHY-DD.md).
 
 ## When to use DopaDroid
 
-Use DopaDroid when the goal is to **write or change code on top of an APK and keep building it as an Android Studio project**:
+Use DopaDroid when the goal is to **write or change code on top of an APK and keep building it as a standard AGP / Gradle project** (usable in Android Studio):
 
 - Add new Java / Kotlin code, including third-party libraries
 - Call or replace original classes with handwritten Java / Kotlin
@@ -29,9 +29,9 @@ Use DopaDroid when the goal is to **write or change code on top of an APK and ke
 ## When not to use DopaDroid
 
 - **Only inspect / read the code**, with no need to change it or rebuild it.
-- **Only unpack and repack an APK**, without needing an Android Studio project.
+- **Only unpack and repack an APK**, without needing a standard AGP / Gradle project.
 
-The leftover commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks an APK; it does **not** generate an Android Studio project. Use `dd` for that.
+The leftover commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks an APK; it does **not** generate a standard AGP / Gradle project. Use `dd` for that.
 
 ## Prerequisites
 

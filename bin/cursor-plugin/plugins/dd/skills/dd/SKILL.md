@@ -1,17 +1,17 @@
 ---
 name: dd
-description: Use when converting an APK into an Android Studio project for secondary development, or when the user mentions DopaDroid, APK二次开发, Smali/Java mixed rebuild, hookNative, or Unity IL2CPP scaffolding on an APK.
+description: Use when converting an APK into a standard AGP/Gradle project (usable in Android Studio) for secondary development, or when the user mentions DopaDroid, APK二次开发, Smali/Java mixed rebuild, hookNative, or Unity IL2CPP scaffolding on an APK.
 ---
 
 # dd
 
-Turn an APK into a Gradle / Android Studio project for secondary development with [DopaDroid](https://github.com/dopaxio/DopaDroid). This is a toolchain wrapper, not an AI product.
+Turn an APK into a **standard AGP (Android Gradle Plugin) / Gradle project** for secondary development with [DopaDroid](https://github.com/dopaxio/DopaDroid). The project can be opened and used in Android Studio the normal way. This is a toolchain wrapper, not an AI product.
 
 Load this skill and follow it end-to-end. Prefer the project's own `AGENTS.md` after generation for secondary-dev details.
 
 ## Why dd
 
-- `dd` turns an APK into a **standard Android Studio / Gradle project**, so secondary development is normal app development.
+- `dd` turns an APK into a **standard AGP / Gradle project**, so it works with Android Studio the normal way and secondary development is normal app development.
 - **SDKs**: add third-party or your own SDK the normal Gradle way (Firebase, payments, analytics, ...) and rebuild.
 - **Business code**: write new Java / Kotlin (activities, modules, product logic) like a regular app; touch original logic via scaffolding, class replacement, Smali, `hookNative`, or IL2CPP scaffolding (see the generated `AGENTS.md`).
 - **Debugging**: full IDE loop: breakpoints, Logcat, Profiler, emulator/device, debug SDKs.
@@ -20,13 +20,13 @@ Load this skill and follow it end-to-end. Prefer the project's own `AGENTS.md` a
 
 ## When to use
 
-- Goal is **write or change code on an APK** and keep building it as an Android Studio project
+- Goal is **write or change code on an APK** and keep building it as a **standard AGP / Gradle project** (usable in Android Studio)
 - Need mixed Java/Kotlin + Smali, `hookNative`, or Unity IL2CPP C++ scaffolding
 
 ## When NOT to use
 
 - Only **read / inspect** code, with no need to change it or rebuild it
-- Only **unpack / repack** an APK, without needing an Android Studio project
+- Only **unpack / repack** an APK, without needing a standard AGP / Gradle project
 - Do **not** use leftover jar commands `d` / `b` / `if` for the main flow. The project command is **`dd`**.
 
 ## Prerequisites
@@ -85,7 +85,7 @@ On failure (exit `1`): read stderr `DopaDroid: failed to generate project: …` 
 
 ## 4. After generation
 
-1. Treat the printed path as the Android Studio project **root**.
+1. Treat the printed path as the project **root** (standard AGP / Gradle; open in Android Studio).
 2. **Keep** the `dev.dopadroid.application` plugin (see `gradle/libs.versions.toml`). Do **not** replace it with stock `com.android.application`.
 3. Open and follow the generated **`AGENTS.md`** before editing.
 4. Secondary-dev reminders (details in that file):
