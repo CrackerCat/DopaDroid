@@ -45,12 +45,6 @@ With the skill, an agent follows a stable path:
 
 **When the goal is only to read or analyze code**, generating a full project is usually unnecessary.
 
-## What dd is not
-
-- Not only an unpack/repack tool.
-- The leftover commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks an APK; it does not generate a standard AGP / Gradle project.
-- Not a guarantee for every APK. Limitations still apply: packed APKs, integrity checks, and resource-obfuscated APKs may need extra work (see the Limitations section in [README.md](../README.md)).
-
 ## Where things live
 
 | What | Path |
@@ -107,12 +101,6 @@ With the skill, an agent follows a stable path:
 **目标是修改 APK 并出包**时，这条路径能让 agent 端到端效率更高：少走手工拆包重打包的弯路，修改和构建在同一个工程里完成，`--json` 输出的成功/失败信息清楚，便于重试。
 
 **目标只是阅读或分析代码**时，通常没必要生成完整工程。
-
-### dd 不是什么
-
-- 不只是拆包/重打包工具。
-- JAR 中保留的旧命令（`d`、`b`、`if` 等）不是主流程。`d` 只会拆包，不会生成标准 AGP / Gradle 工程。
-- 不能保证适用于所有 APK。限制依然存在：加固包、完整性校验、资源混淆的 APK 可能需要额外处理（见 [CHINESE.md](../CHINESE.md) 的「限制」一节）。
 
 ### 相关位置
 

@@ -31,8 +31,6 @@ Use DopaDroid when the goal is to **write or change code on top of an APK and ke
 - **Only inspect / read the code**, with no need to change it or rebuild it.
 - **Only unpack and repack an APK**, without needing a standard AGP / Gradle project.
 
-The leftover commands in the JAR (`d`, `b`, `if`, ...) are not the main workflow. `d` only unpacks an APK; it does **not** generate a standard AGP / Gradle project. Use `dd` for that.
-
 ## Prerequisites
 
 | Purpose | Requirement |
