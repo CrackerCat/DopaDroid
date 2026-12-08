@@ -22,6 +22,8 @@ This is not an AI project. It is a low-level toolchain that agents can call.
 - Generates C++ scaffolding for Unity IL2CPP games
 - Can collapse classes from selected packages into an asset (`sensitiveOptions`)
 
+Why `dd` instead of apktool (SDKs, business code, debugging, agents): [Why dd](docs/WHY-DD.md).
+
 ## Requirements
 
 | Purpose | Requirement |
