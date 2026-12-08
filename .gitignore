@@ -32,3 +32,5 @@
 # Nested IDE workspace under test trees
 **/.idea/workspace.xml
 DopaDroidTest/
+/testin/
+/testout/
