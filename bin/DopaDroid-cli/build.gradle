@@ -3,7 +3,7 @@ plugins {
 }
 apply plugin: 'com.github.johnrengelman.shadow'
 group 'dev.dopadroid'
-version '1.0.12'
+version '1.0.13'
 repositories {
     google()
     mavenCentral()

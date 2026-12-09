@@ -2,7 +2,7 @@
 
 English · [中文](CHINESE.md)
 
-[![Release](https://img.shields.io/badge/release-v1.0.11-blue)](https://github.com/dopaxio/DopaDroid/releases)
+[![Release](https://img.shields.io/badge/release-v1.0.13-blue)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![X](https://img.shields.io/badge/X-%40tensorstaff-black)](https://x.com/tensorstaff)
 
