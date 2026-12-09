@@ -114,6 +114,12 @@ android {
 }
 ```
 
+## [Classes](https://youtube.com/playlist?list=PLIcHNNvL35Gc&si=5UiXva_dT66iuAfD)
+
+[DopaDroid class 1: Turn an APK into an Android Studio project](https://www.youtube.com/watch?v=CLh28eBFHM4&list=PLIcHNNvL35Gc)
+
+
+
 ## Limitations
 
 - Some resource-obfuscated APKs may not compile `res` or `AndroidManifest.xml` as-is; fix them from the compiler errors
@@ -135,3 +141,5 @@ This project is licensed under the [MIT License](LICENSE).
 Agent-oriented instructions live in [AGENTS.md](AGENTS.md).
 
 The `dd` skill is a published product, shipped next to the CLI in [`bin/skills/dd/`](bin/skills/dd/). Copy it into your own project's or user's skills directory (Cursor `.cursor/skills/dd/`, Codex `.agents/skills/dd/`, Claude `.claude/skills/dd/`). The Cursor plugin package is [`bin/cursor-plugin/`](bin/cursor-plugin/). Details: [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md).
+
+
