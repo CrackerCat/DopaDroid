@@ -4,7 +4,7 @@ English · [中文](CHINESE.md)
 
 [![Release](https://img.shields.io/badge/release-v1.0.13-blue)](https://github.com/dopaxio/DopaDroid/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![X](https://img.shields.io/badge/X-%40tensorstaff-black)](https://x.com/tensorstaff)
+
 
 Write code on an APK, elegantly.
 
@@ -131,7 +131,7 @@ android {
 
 ## Support Me
 
-Give me a star on GitHub free, or follow me on [X](https://x.com/tensorstaff).
+Give me a star on GitHub free, or follow me on 
 
 
 ## Feedback
