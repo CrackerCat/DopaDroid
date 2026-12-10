@@ -124,6 +124,11 @@ android {
 - 部分大型或特殊资源结构的 APK，资源解码可能不完整
 - 如遇内存不足，可在 Android Studio 的 Help → Change Memory Settings 中提高内存，或调大工程 `gradle.properties` 里的 `org.gradle.jvmargs`
 
+## 支持我
+
+给我一个Gtihub Star免费的，或者关注我的[X](https://x.com/tensorstaff)。
+
+
 ## 反馈
 
 遇到问题请到 [Issues](https://github.com/dopaxio/DopaDroid/issues) 提交。

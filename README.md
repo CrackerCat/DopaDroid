@@ -128,9 +128,17 @@ android {
 - Resource decoding can be incomplete for some large or unusual resource layouts
 - If you run out of memory, raise it in Android Studio under Help → Change Memory Settings, or increase `org.gradle.jvmargs` in the project's `gradle.properties`
 
+
+## Support Me
+
+Give me a star on GitHub free, or follow me on [X](https://x.com/tensorstaff).
+
+
 ## Feedback
 
 Please file issues at [Issues](https://github.com/dopaxio/DopaDroid/issues).
+
+
 
 ## License
 
