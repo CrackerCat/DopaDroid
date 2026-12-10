@@ -131,7 +131,7 @@ android {
 
 ## Support Me
 
-Give me a star on GitHub free, or follow me on 
+Give me a star on GitHub free
 
 
 ## Feedback
