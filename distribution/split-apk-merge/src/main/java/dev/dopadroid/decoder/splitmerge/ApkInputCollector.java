@@ -27,7 +27,7 @@ final class ApkInputCollector {
             throw new SplitApkMergeException("Input does not exist: " + input);
         }
         if (input.isDirectory()) {
-            return listApks(input, false);
+            return listDirectoryApks(input);
         }
         String name = input.getName().toLowerCase(Locale.ROOT);
         if (name.endsWith(".apk")) {
@@ -39,6 +39,23 @@ final class ApkInputCollector {
         }
         throw new SplitApkMergeException(
                 "Unsupported input (expect directory, .apk, .apks, .xapk, .apkm): " + input);
+    }
+
+    /**
+     * APKs directly inside {@code dir}. If there are none and {@code dir} has a
+     * {@code splits/} subdirectory (layout of an extracted bundletool {@code .apks}),
+     * the APKs directly inside {@code splits/} are used instead. Never recursive otherwise.
+     */
+    static List<File> listDirectoryApks(File dir) throws SplitApkMergeException {
+        List<File> top = new ArrayList<File>();
+        collectApks(dir, false, top);
+        if (top.isEmpty()) {
+            File splits = new File(dir, "splits");
+            if (splits.isDirectory()) {
+                return listApks(splits, false);
+            }
+        }
+        return listApks(dir, false);
     }
 
     static List<File> listApks(File dir, boolean recursive) throws SplitApkMergeException {

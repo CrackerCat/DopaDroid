@@ -47,6 +47,22 @@ public final class SplitApkMerge {
     }
 
     /**
+     * Lists the {@code .apk} files that {@link #merge(File, File)} would merge for this input.
+     * <ul>
+     *   <li>directory: {@code .apk} files directly inside it; if there are none, the
+     *       {@code .apk} files directly inside its {@code splits/} subdirectory</li>
+     *   <li>{@code .apks} / {@code .xapk} / {@code .apkm}: the {@code .apk} entries, extracted
+     *       into {@code extractDir}</li>
+     *   <li>a single {@code .apk} file: that file</li>
+     * </ul>
+     *
+     * @param extractDir directory that receives APKs extracted from a container
+     */
+    public static List<File> listApks(File input, File extractDir) throws IOException {
+        return ApkInputCollector.collect(input, extractDir);
+    }
+
+    /**
      * Merge an explicit list of split / base APK files.
      */
     public static void merge(List<File> apkFiles, File outputApk) throws IOException {

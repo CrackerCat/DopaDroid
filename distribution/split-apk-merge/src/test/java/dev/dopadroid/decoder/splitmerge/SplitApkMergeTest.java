@@ -213,6 +213,97 @@ public class SplitApkMergeTest {
         Assert.assertTrue(zipNames(out).contains("res/xml/splits0.xml"));
     }
 
+    private void writeSplitPair(File dir) throws Exception {
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        writeApk(new File(dir, "base-master.apk"),
+                entry("AndroidManifest.xml", MinimalBinaryXml.baseManifest("com.example.app", false, true)),
+                entry("classes.dex", new byte[]{0x64, 0x65, 0x78, 0x0a, 0x00}),
+                entry("resources.arsc", MinimalArsc.minimal("com.example.app")));
+        writeApk(new File(dir, "base-arm64_v8a.apk"),
+                entry("AndroidManifest.xml", MinimalBinaryXml.splitManifest("com.example.app", "config.arm64_v8a")),
+                entry("lib/arm64-v8a/libdemo.so", new byte[]{0x7f, 'E', 'L', 'F'}));
+    }
+
+    @Test
+    public void extractedApksDirectory_splitsSubdirectory_isCollected() throws Exception {
+        // bundletool .apks extracted: <dir>/toc.pb, <dir>/splits/*.apk
+        File root = tmp.newFolder("bundle-extracted");
+        writeSplitPair(new File(root, "splits"));
+        java.nio.file.Files.write(new File(root, "toc.pb").toPath(), new byte[]{1});
+
+        java.util.List<File> listed = SplitApkMerge.listApks(root, tmp.newFolder("unused-extract"));
+        Assert.assertEquals(2, listed.size());
+        for (File f : listed) {
+            Assert.assertEquals("splits", f.getParentFile().getName());
+        }
+
+        File out = tmp.newFile("from-splits-subdir.apk");
+        SplitApkMerge.merge(root, out);
+        Set<String> names = zipNames(out);
+        Assert.assertTrue(names.contains("lib/arm64-v8a/libdemo.so"));
+        Assert.assertTrue(names.contains("classes.dex"));
+    }
+
+    @Test
+    public void directory_topLevelApks_takePrecedenceOverSplitsSubdirectory() throws Exception {
+        File root = tmp.newFolder("top-and-splits");
+        writeSplitPair(root);
+        File nested = new File(root, "splits");
+        //noinspection ResultOfMethodCallIgnored
+        nested.mkdirs();
+        writeApk(new File(nested, "other.apk"),
+                entry("AndroidManifest.xml", MinimalBinaryXml.splitManifest("com.example.app", "other")));
+
+        java.util.List<File> listed = SplitApkMerge.listApks(root, tmp.newFolder("unused-extract2"));
+        Assert.assertEquals(2, listed.size());
+        for (File f : listed) {
+            Assert.assertEquals(root.getCanonicalFile(), f.getParentFile().getCanonicalFile());
+        }
+    }
+
+    @Test
+    public void directory_withoutApksOrSplits_throws() throws Exception {
+        File root = tmp.newFolder("empty-dir");
+        File other = new File(root, "standalones");
+        //noinspection ResultOfMethodCallIgnored
+        other.mkdirs();
+        writeApk(new File(other, "standalone.apk"),
+                entry("AndroidManifest.xml", MinimalBinaryXml.baseManifest("com.example.app", false, true)));
+        try {
+            SplitApkMerge.listApks(root, tmp.newFolder("unused-extract3"));
+            Assert.fail("expected no apk error; only splits/ may be looked into");
+        } catch (SplitApkMergeException expected) {
+            Assert.assertTrue(expected.getMessage().contains("No *.apk"));
+        }
+    }
+
+    @Test
+    public void singleApkDirectory_and_singleApkContainer_listExactlyOne() throws Exception {
+        File dir = tmp.newFolder("single-dir");
+        File only = new File(dir, "app.apk");
+        writeApk(only,
+                entry("AndroidManifest.xml", MinimalBinaryXml.baseManifest("com.example.app", false, true)),
+                entry("classes.dex", new byte[]{0x64, 0x65, 0x78, 0x0a, 0x00}),
+                entry("resources.arsc", MinimalArsc.minimal("com.example.app")));
+        java.util.List<File> listed = SplitApkMerge.listApks(dir, tmp.newFolder("unused-extract4"));
+        Assert.assertEquals(1, listed.size());
+        Assert.assertEquals(only.getCanonicalFile(), listed.get(0).getCanonicalFile());
+
+        File nestedRoot = tmp.newFolder("single-splits-subdir");
+        File nestedSplits = new File(nestedRoot, "splits");
+        //noinspection ResultOfMethodCallIgnored
+        nestedSplits.mkdirs();
+        writeApk(new File(nestedSplits, "base-master.apk"), entry("x", new byte[]{1}));
+        Assert.assertEquals(1, SplitApkMerge.listApks(nestedRoot, tmp.newFolder("unused-extract5")).size());
+
+        File container = tmp.newFile("single.xapk");
+        writeApk(container, entry("app.apk", readFile(only)), entry("manifest.json", new byte[]{'{', '}'}));
+        java.util.List<File> fromContainer = SplitApkMerge.listApks(container, tmp.newFolder("container-extract"));
+        Assert.assertEquals(1, fromContainer.size());
+        Assert.assertArrayEquals(readFile(only), readFile(fromContainer.get(0)));
+    }
+
     private static ZipEntryBytes entry(String name, byte[] data) {
         return new ZipEntryBytes(name, data);
     }
